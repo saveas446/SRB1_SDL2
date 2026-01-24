@@ -13,6 +13,7 @@ void* Backend_LoadTexture(char* texname);
 // Rendering functions
 void Backend_BeginRender();
 void Backend_DrawTexture(void* texture, u16 x, u16 y);
+// Finish drawing
 void Backend_Update();
 
 void Backend_Quit();

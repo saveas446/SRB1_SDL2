@@ -28,7 +28,7 @@ scene_t testscene = {
 	}
 };
 
-int SDL_main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	SRB1_Main();
 	SRB1_Loop();

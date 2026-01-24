@@ -8,7 +8,7 @@ typedef enum objecttype_e {
 	OBJ_EARLESS,
 	OBJ_CRAWLA,
 	NUMOBJECTS
-} objecttype_e; 
+} objecttype_t; 
 	
 typedef struct object_s {
 	objecttype_e type;

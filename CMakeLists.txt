@@ -6,7 +6,6 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2_PKG sdl2)
-pkg_check_modules(SDL2_IMAGE REQUIRED SDL2_image)
 
 add_executable(${PROJECT_NAME} 
 	src/main.c
@@ -14,15 +13,9 @@ add_executable(${PROJECT_NAME}
 	src/SDL2/main.c
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE
-    ${SDL2_INCLUDE_DIRS}
-    ${SDL2_IMAGE_INCLUDE_DIRS}
-)
+target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
 
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    ${SDL2_LIBRARIES}
-    ${SDL2_IMAGE_LIBRARIES}
-)
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL2 SDL2main)
 
 message(STATUS "Project: ${PROJECT_NAME}")
 message(STATUS "C standard: ${CMAKE_C_STANDARD}")

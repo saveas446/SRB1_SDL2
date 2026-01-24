@@ -13,7 +13,7 @@ char* frames[] = {
 };
 
 void LoadObjects(scene_t* scene) {
-	objecttype_e objecttype;
+	objecttype_t objecttype;
 	for (int i = 0; i < scene->numobjects; i++) {
 		numobjects = scene->numobjects;
 		objecttype = scene->objects[i].type;

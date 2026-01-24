@@ -5,7 +5,6 @@
 #include <stdbool.h>
 
 #include <SDL2/SDL.h>
-#include <SDL_image.h>
 
 SDL_Window *window;
 SDL_Renderer *renderer;
@@ -37,10 +36,15 @@ void Backend_BeginRender() {
 }
 
 void* Backend_LoadTexture(char* texname) {
+	SDL_Surface* srf;
+	SDL_Texture* tex;
 	char realname[20] = ""; // "Real" path of texture to load
 	
-	sprintf(realname, "img/%s.png", texname);
-	return (void*)IMG_LoadTexture(renderer, realname);
+	sprintf(realname, "img/%s.bmp", texname);
+	srf = SDL_LoadBMP(realname);
+	tex = SDL_CreateTextureFromSurface(renderer, srf);
+	SDL_FreeSurface(srf); // We don't need the surface anymore, it's been converted to a texture
+	return (void*)tex;
 }
 
 void Backend_DrawTexture(void* texture, u16 x, u16 y) {
