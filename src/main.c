@@ -1,9 +1,11 @@
 #include "backend.h"
 
-#include "SDL.h"
+#include <stdbool.h>
 
 void SRB1_Main();
 void SRB1_Loop();
+
+bool quitting = false;
 
 int SDL_main(int argc, char *argv[])
 {
@@ -18,7 +20,9 @@ void SRB1_Main() {
 }
 
 void SRB1_Loop() {
-	while (1) {
+	while (!quitting) {
+		Backend_BeginRender();
+		Backend_DrawImage("earless_idle0_r", 0, 0);
 		Backend_Update();
 	}
 }

@@ -4,78 +4,28 @@ project(SRB1_SDL2 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-find_package(SDL2 CONFIG QUIET)
-if (NOT TARGET SDL2::SDL2)
-  find_package(SDL2 QUIET)
-endif()
-
-if (NOT TARGET SDL2::SDL2 AND NOT SDL2_FOUND)
-  find_package(PkgConfig REQUIRED)
-  pkg_check_modules(SDL2_PKG sdl2)
-  if (NOT SDL2_PKG_FOUND)
-    message(FATAL_ERROR "SDL2 not found. Install SDL2 development package or set SDL2_DIR.")
-  endif()
-endif()
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL2_PKG sdl2)
+pkg_check_modules(SDL2_IMAGE REQUIRED SDL2_image)
 
 add_executable(${PROJECT_NAME} 
 	src/main.c
-	
 	src/SDL2/main.c
 )
 
-if (TARGET SDL2::SDL2)
-  if (TARGET SDL2::SDL2main)
-    target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2main SDL2::SDL2)
-  else()
-    if (WIN32)
-      find_library(SDL2MAIN_FOUND NAMES SDL2main PATHS /mingw64/lib /usr/lib NO_DEFAULT_PATH)
-      if (SDL2MAIN_FOUND)
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2MAIN_FOUND} SDL2::SDL2)
-      else()
-        target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2)
-      endif()
-    else()
-      target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2)
-    endif()
-  endif()
+target_compile_options(${PROJECT_NAME} PRIVATE
+	-g
+)
 
-elseif (DEFINED SDL2_LIBRARIES)
-  if (DEFINED SDL2MAIN_LIBRARY)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2MAIN_LIBRARY} ${SDL2_LIBRARIES})
-  elseif (DEFINED SDL2MAIN_LIBRARIES)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2MAIN_LIBRARIES} ${SDL2_LIBRARIES})
-  else()
-    target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})
-    if (WIN32)
-      find_library(SDL2MAIN_FOUND NAMES SDL2main PATHS /mingw64/lib /usr/lib NO_DEFAULT_PATH)
-      if (SDL2MAIN_FOUND)
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2MAIN_FOUND} ${SDL2_LIBRARIES})
-      else()
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_LIBRARIES})
-      endif()
-    else()
-      target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_LIBRARIES})
-    endif()
-  endif()
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${SDL2_INCLUDE_DIRS}
+    ${SDL2_IMAGE_INCLUDE_DIRS}
+)
 
-elseif (DEFINED SDL2_PKG_LIBRARIES)
-  target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_PKG_INCLUDE_DIRS})
-  if (WIN32)
-    find_library(SDL2MAIN_FOUND NAMES SDL2main PATHS /mingw64/lib /usr/lib NO_DEFAULT_PATH)
-    if (SDL2MAIN_FOUND)
-      target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2MAIN_FOUND} ${SDL2_PKG_LIBRARIES})
-    else()
-      target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_PKG_LIBRARIES})
-    endif()
-  else()
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${SDL2_PKG_LIBRARIES})
-  endif()
-
-else()
-  message(FATAL_ERROR "SDL2 was detected but required variables/targets are missing.")
-endif()
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${SDL2_LIBRARIES}
+    ${SDL2_IMAGE_LIBRARIES}
+)
 
 message(STATUS "Project: ${PROJECT_NAME}")
 message(STATUS "C standard: ${CMAKE_C_STANDARD}")
