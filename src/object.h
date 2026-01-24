@@ -7,6 +7,7 @@ typedef enum objecttype_e {
 	OBJ_DUMMY = 0, // Does nothing when placed. Just occupies slot 0
 	OBJ_EARLESS,
 	OBJ_CRAWLA,
+	NUMOBJECTS
 } objecttype_e; 
 	
 typedef struct object_s {
@@ -14,8 +15,6 @@ typedef struct object_s {
 	u16 x;
 	u16 y;
 	u16 flags;
-	u8 numtextures;
-	char* textures[]; // Pointer to array of texture names, for use when loading it
 } object_t;
 
 typedef struct mapobject_s {
@@ -31,6 +30,12 @@ typedef struct scene_s {
 	u8 numobjects;
 	mapobject_t objects[];
 } scene_t;
+
+// I don't think we will need more than 50 objects... I hope?
+#define MAX_OBJECTS 50
+
+extern object_t objects[MAX_OBJECTS];
+extern u8 numobjects;
 
 extern void LoadObjects(scene_t* scene);
 

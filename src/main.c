@@ -1,5 +1,6 @@
 #include "backend.h"
 #include "object.h"
+#include "main.h"
 #include "types.h"
 
 #include <stdarg.h>
@@ -13,10 +14,15 @@ void SRB1_Loop();
 
 bool quitting = false;
 
+// For now every object just has one texture, later we'll add more
+void* textures[MAX_OBJECTS]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
+bool textureloaded[MAX_OBJECTS];
+
 scene_t testscene = {
-	3,
+	4, // number of objects in scene
 	{
 	{OBJ_EARLESS, 64, 64, 0, 0},
+	{OBJ_CRAWLA, 96, 128, 0, 0},
 	{OBJ_CRAWLA, 256, 64, 0, 0},
 	{OBJ_CRAWLA, 384, 384, 0, 0}
 	}
@@ -38,7 +44,13 @@ void SRB1_Main() {
 void SRB1_Loop() {
 	while (!quitting) {
 		Backend_BeginRender();
-		Backend_DrawImage("earless_idle0_r", 0, 0);
+		for (int i = 0; i < numobjects; i++) {
+			if (textureloaded[objects[i].type]) {
+				Backend_DrawTexture(textures[objects[i].type], objects[i].x, objects[i].y);
+			} else {
+				LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
+			}
+		}
 		Backend_Update();
 	}
 }

@@ -14,10 +14,6 @@ add_executable(${PROJECT_NAME}
 	src/SDL2/main.c
 )
 
-target_compile_options(${PROJECT_NAME} PRIVATE
-	-g
-)
-
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${SDL2_INCLUDE_DIRS}
     ${SDL2_IMAGE_INCLUDE_DIRS}

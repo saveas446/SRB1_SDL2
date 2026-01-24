@@ -36,29 +36,27 @@ void Backend_BeginRender() {
     SDL_RenderClear(renderer);
 }
 
-void Backend_DrawImage(char* texname, u16 x, u16 y) {
-	SDL_Texture* tex;
+void* Backend_LoadTexture(char* texname) {
 	char realname[20] = ""; // "Real" path of texture to load
-	SDL_Rect texrect = {}; // Rect used for rendering
 	
 	sprintf(realname, "img/%s.png", texname);
-	tex = IMG_LoadTexture(renderer, realname);
+	return (void*)IMG_LoadTexture(renderer, realname);
+}
+
+void Backend_DrawTexture(void* texture, u16 x, u16 y) {
+	SDL_Texture* tex;
+	SDL_Rect texrect = {}; // Rect used for rendering	
 	
-	if (!tex) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't load texture: %s, texture path: ", SDL_GetError(), realname);
-		Backend_Quit();
-        return;	
-	}
+	// Convert to SDL_Texture
+	tex = (SDL_Texture*)texture;
 	
 	// Init the rectangle's position
 	texrect.x = x;
-	texrect.x = y;
+	texrect.y = y;
 	
 	// Init the rectangle's size
 	SDL_QueryTexture(tex, NULL, NULL, &texrect.w, &texrect.h);
-	
 	SDL_RenderCopy(renderer, tex, NULL, &texrect);
-	SDL_DestroyTexture(tex);
 }
 
 void Backend_Update() {
