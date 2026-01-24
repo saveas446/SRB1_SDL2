@@ -3,7 +3,8 @@
 
 #include <stdbool.h>
 
-
 extern bool quitting;
+
+extern void LogMessage(char *msg, ...);
 
 #endif

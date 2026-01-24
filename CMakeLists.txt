@@ -10,6 +10,7 @@ pkg_check_modules(SDL2_IMAGE REQUIRED SDL2_image)
 
 add_executable(${PROJECT_NAME} 
 	src/main.c
+	src/object.c
 	src/SDL2/main.c
 )
 
