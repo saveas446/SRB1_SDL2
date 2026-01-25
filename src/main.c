@@ -20,6 +20,7 @@ bool quitting = false;
 void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool objtextureloaded[MAX_OBJECTS];
 
+//KBZ1 first screen
 geometry_t testgeo = {
 	14,
 	{
@@ -48,7 +49,7 @@ scene_t testscene = {
 // GEOMETRY
 	&testgeo,
 // OBJECTS
-	5, // number of objects in scene
+	4, // number of objects in scene
 	{
 	{OBJ_EARLESS, 64, 64, 0, 0},
 	{OBJ_CRAWLA, 96, 128, 0, 0},
