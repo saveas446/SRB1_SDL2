@@ -2,7 +2,6 @@
 #include "object.h"
 
 void EarlessInit(void* object) {
-	LogMessage("Earless init\n");
 	return;
 }
 

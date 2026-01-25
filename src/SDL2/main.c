@@ -49,12 +49,20 @@ void Backend_BeginRender() {
     SDL_RenderClear(renderer);
 }
 
-void* Backend_LoadTexture(char* texname) {
+void* Backend_LoadTexture(char* texname, u8 animation, u8 frame) {
 	SDL_Surface* srf;
 	SDL_Texture* tex;
 	char realname[20] = ""; // "Real" path of texture to load
 	
-	sprintf(realname, "img/%s.bmp", texname);
+	
+	if (animation == ANIM_NULL) {
+		sprintf(realname, "img/%s.bmp", texname);
+	} else {
+		sprintf(realname, "img/%s_idle%d_r.bmp", texname, frame);
+	}
+	
+	LogMessage("Loading texture %s!\n", realname);
+	
 	srf = SDL_LoadBMP(realname);
 	tex = SDL_CreateTextureFromSurface(renderer, srf);
 	SDL_FreeSurface(srf); // We don't need the surface anymore, it's been converted to a texture

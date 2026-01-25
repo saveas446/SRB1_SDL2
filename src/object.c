@@ -15,19 +15,42 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	{
 	"blank", // Texture name
 	&BlankFunction, // Init function
-	&BlankFunction // Loop function
+	&BlankFunction, // Loop function
+	false, // Has directions?
+		{
+		false, // Has animations
+		false, // Has idle animation
+		0, // Number of frames
+		0 // Animation speed
+		},
 	},
+	
 	// OBJ_EARLESS
 	{
-	"earless_idle0_r",
+	"earless", // Texture name
 	&EarlessInit, // Init function
-	&EarlessLoop // Loop function
+	&EarlessLoop, // Loop function
+	true, // Has directions?	
+		{
+		true, // Has animations
+		true, // Has idle animation
+		6, // Number of frames
+		10 // Animation speed
+		},
 	},
+	
 	// OBJ_CRAWLA
 	{
-	"crawla_idle0_r",
+	"crawla",
 	&BlankFunction, // Init function
-	&BlankFunction // Loop function
+	&BlankFunction, // Loop function
+	false, // Has directions?
+		{
+		false, // Has animations
+		false, // Has idle animation
+		0, // Number of frames
+		0 // Animation speed
+		},
 	}
 };
 
@@ -38,14 +61,38 @@ void LoadObjects(scene_t* scene) {
 		objecttype = scene->objects[i].type;
 		objects[i].type = objecttype;
 		
+		objects[i].initfunc = objectinfo[objecttype].initfunc;
+		objects[i].loopfunc = objectinfo[objecttype].loopfunc;
+		
+		// Set direction
+		if (objectinfo[objecttype].hasdirections) {
+			objects[i].direction = DIR_RIGHT;
+		} else {
+			objects[i].direction = DIR_NULL;
+		}
+		
+		// Set animation
+		if (objectinfo[objecttype].animations.hasanimations) {
+			objects[i].direction = ANIM_IDLE;
+		} else {
+			objects[i].direction = ANIM_NULL;
+		}
+		
+		objects[i].frame = 0;
+		objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
+		
 		// If texture is not already loaded, load it
 		if (!textureloaded[objecttype]) {
 			textureloaded[objecttype] = true; // Mark texture as loaded
-			textures[objecttype] = Backend_LoadTexture(objectinfo[objecttype].texturename); // Load texture
+			if (objectinfo[objecttype].animations.hasanimations) {
+				// Go through each frame and load it
+				for (u8 j = 0; j < objectinfo[objecttype].animations.numframes; j++) {
+					textures[objecttype][objects[i].animation][j] = Backend_LoadTexture(objectinfo[objecttype].texturename, ANIM_IDLE, j); // Load texture
+				}
+			} else {
+				textures[objecttype][objects[i].animation][0] = Backend_LoadTexture(objectinfo[objecttype].texturename, ANIM_NULL, 0); // Load texture
+			}
 		}
-		
-		objects[i].initfunc = objectinfo[objecttype].initfunc;
-		objects[i].loopfunc = objectinfo[objecttype].loopfunc;
 		
 		// Just make sure we're not executing a NULL pointer
 		if (objects[i].initfunc != NULL) {

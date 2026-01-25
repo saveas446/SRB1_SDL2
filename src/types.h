@@ -1,5 +1,8 @@
 #ifndef TYPES_H
 #define TYPES_H
+
+	#include <stdbool.h>
+	
 	// Basic aliases for now
 	typedef unsigned char u8;
 	typedef signed char s8;

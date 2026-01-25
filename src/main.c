@@ -17,16 +17,17 @@ input_t input;
 bool quitting = false;
 
 // For now every object just has one texture, later we'll add more
-void* textures[MAX_OBJECTS]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
+void* textures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool textureloaded[MAX_OBJECTS];
 
 scene_t testscene = {
-	4, // number of objects in scene
+	5, // number of objects in scene
 	{
 	{OBJ_EARLESS, 64, 64, 0, 0},
 	{OBJ_CRAWLA, 96, 128, 0, 0},
 	{OBJ_CRAWLA, 256, 64, 0, 0},
-	{OBJ_CRAWLA, 384, 384, 0, 0}
+	{OBJ_CRAWLA, 384, 384, 0, 0},
+	{OBJ_DUMMY, 0, 320, 0, 0}
 	}
 };
 
@@ -44,6 +45,8 @@ void SRB1_Main() {
 }
 
 void SRB1_Loop() {
+	objecttype_t objecttype = OBJ_DUMMY;
+	
 	while (!quitting) {
 		
 		// Run game logic
@@ -55,13 +58,26 @@ void SRB1_Loop() {
 			} else {
 				LogMessage("Object %d's loop function is NULL!\n", i);
 			}
+			
+			objecttype = objects[i].type;
+			
+			// If object has animations, update animation state
+			if (objectinfo[objecttype].animations.hasanimations) {
+				if (!objects[i].animtimer) {
+					objects[i].frame++;
+					objects[i].frame %= objectinfo[objecttype].animations.numframes; // Make sure to only use frames that exist
+					objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
+				} else {
+					objects[i].animtimer--;
+				}
+			}	
 		}
 		
 		// Render
 		Backend_BeginRender();
 		for (int i = 0; i < numobjects; i++) {
 			if (textureloaded[objects[i].type]) {
-				Backend_DrawTexture(textures[objects[i].type], objects[i].x, objects[i].y);
+				Backend_DrawTexture(textures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x, objects[i].y);
 			} else {
 				LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
 			}
