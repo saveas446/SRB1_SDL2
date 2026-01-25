@@ -1,6 +1,7 @@
 #include "backend.h"
 #include "main.h"
 #include "object.h"
+#include "objectfunc.h"
 
 #include "obj_earless.h"
 

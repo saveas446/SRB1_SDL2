@@ -1,5 +1,6 @@
 #include "backend.h"
 #include "object.h"
+#include "objectfunc.h"
 #include "main.h"
 #include "types.h"
 
@@ -20,7 +21,22 @@ bool quitting = false;
 void* textures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool textureloaded[MAX_OBJECTS];
 
+geometry_t testgeo = {
+	2,
+	{
+	{GEO_KBZGROUND, 24, 24, 1, 1},	
+	{GEO_KBZGROUND, 0, 40, 24, 3}	
+	},	
+};
+
 scene_t testscene = {
+// BACKGROUND
+	BG_SOLIDCOLOR,
+	{0, 255, 255},
+	{0, 0, 0},
+// GEOMETRY
+	&testgeo,
+// OBJECTS
 	5, // number of objects in scene
 	{
 	{OBJ_EARLESS, 64, 64, 0, 0},
@@ -46,6 +62,7 @@ void SRB1_Main() {
 
 void SRB1_Loop() {
 	objecttype_t objecttype = OBJ_DUMMY;
+	color_t color;
 	
 	while (!quitting) {
 		
@@ -59,6 +76,7 @@ void SRB1_Loop() {
 				LogMessage("Object %d's loop function is NULL!\n", i);
 			}
 			
+			// Animation updates
 			objecttype = objects[i].type;
 			
 			// If object has animations, update animation state
@@ -73,8 +91,9 @@ void SRB1_Loop() {
 			}	
 		}
 		
-		// Render
-		Backend_BeginRender();
+		Backend_RenderBackground(testscene.bg, testscene.color1, testscene.color2);
+		
+		// Draw objects
 		for (int i = 0; i < numobjects; i++) {
 			if (textureloaded[objects[i].type]) {
 				Backend_DrawTexture(textures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x, objects[i].y);

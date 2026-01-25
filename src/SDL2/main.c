@@ -44,8 +44,13 @@ void Backend_LogString(char* str) {
 	SDL_Log(str);
 }
 
-void Backend_BeginRender() {
-    SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
+void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2) {
+	if (bgtype == BG_SOLIDCOLOR) {
+		SDL_SetRenderDrawColor(renderer, color1.red, color1.green, color1.blue, 0x00);
+	} else {
+		LogMessage("Unimplemented background type\n");
+		SDL_SetRenderDrawColor(renderer, 0x00, 0x00, 0x00, 0x00);
+	}
     SDL_RenderClear(renderer);
 }
 

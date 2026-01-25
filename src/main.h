@@ -1,12 +1,19 @@
 #ifndef MAIN_H
 #define MAIN_H
 
+#include "geo.h"
 #include "object.h"
 
 #include <stdbool.h>
 
 #define GAME_WIDTH 640
 #define GAME_HEIGHT 480
+
+// 8x8 tiles
+#define TILE_SIZE 8
+
+#define TILEMAP_WIDTH GAME_WIDTH / TILE_SIZE
+#define TILEMAP_HEIGHT GAME_HEIGHT / TILE_SIZE
 
 // Button flags
 enum {
@@ -33,6 +40,21 @@ typedef struct input_s {
 	s16 axis_y;
 	u16 buttons;
 } input_t; 
+
+typedef enum bgtype_e {
+	BG_SOLIDCOLOR,
+	BG_GRADIENT, // TODO
+	BG_TILE // TODO
+} bgtype_t;
+	
+typedef struct scene_s {
+	bgtype_t bg;
+	color_t color1; // BG color for solid color, 
+	color_t color2;
+	geometry_t* geo;
+	u8 numobjects;
+	mapobject_t objects[];
+} scene_t;
 
 extern input_t input;
 

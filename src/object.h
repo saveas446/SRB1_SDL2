@@ -1,8 +1,6 @@
 #ifndef OBJECT_H
 #define OBJECT_H
 
-#include "types.h"
-
 // I don't think we will need more than 50 objects... I hope?
 #define MAX_OBJECTS 50
 
@@ -74,17 +72,5 @@ typedef struct objectinfo_s {
 	bool hasdirections; // Does this object have directions or just face one way?
 	animdef_t animations; // Defines how this object animates, NULL if it does not
 } objectinfo_t;
-
-typedef struct scene_s {
-	u8 numobjects;
-	mapobject_t objects[];
-} scene_t;
-
-extern objectinfo_t objectinfo[NUMOBJECTS];
-extern object_t objects[MAX_OBJECTS];
-extern u8 numobjects;
-
-extern void LoadObjects(scene_t* scene);
-extern void BlankFunction();
 
 #endif

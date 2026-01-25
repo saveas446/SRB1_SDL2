@@ -10,4 +10,12 @@
 	typedef signed short s16;
 	typedef unsigned int u32;
 	typedef signed int s32;
+		
+	// Generic color struct
+	typedef struct color_s {
+		u8 red;
+		u8 green;
+		u8 blue;
+	} color_t;
+
 #endif

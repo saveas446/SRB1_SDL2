@@ -1,6 +1,8 @@
 #ifndef BACKEND_H
 #define BACKEND_H
 
+#include "geo.h"
+#include "main.h"
 #include "types.h"
 
 void Backend_InitGraphics(u16 width, u16 height);
@@ -11,7 +13,7 @@ void Backend_LogString(char* str);
 void* Backend_LoadTexture(char* texname, u8 animation, u8 frame);
 
 // Rendering functions
-void Backend_BeginRender();
+void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2);
 void Backend_DrawTexture(void* texture, u16 x, u16 y);
 // Finish drawing
 void Backend_Update();
