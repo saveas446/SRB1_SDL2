@@ -62,7 +62,7 @@ extern bool quitting;
 
 extern void LogMessage(char *msg, ...);
 
-extern void* textures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES];
-extern bool textureloaded[MAX_OBJECTS];
+extern void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES];
+extern bool objtextureloaded[MAX_OBJECTS];
 
 #endif

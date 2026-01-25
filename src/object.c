@@ -83,15 +83,15 @@ void LoadObjects(scene_t* scene) {
 		objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
 		
 		// If texture is not already loaded, load it
-		if (!textureloaded[objecttype]) {
-			textureloaded[objecttype] = true; // Mark texture as loaded
+		if (!objtextureloaded[objecttype]) {
+			objtextureloaded[objecttype] = true; // Mark texture as loaded
 			if (objectinfo[objecttype].animations.hasanimations) {
 				// Go through each frame and load it
 				for (u8 j = 0; j < objectinfo[objecttype].animations.numframes; j++) {
-					textures[objecttype][objects[i].animation][j] = Backend_LoadTexture(objectinfo[objecttype].texturename, ANIM_IDLE, j); // Load texture
+					objtextures[objecttype][objects[i].animation][j] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_IDLE, j); // Load texture
 				}
 			} else {
-				textures[objecttype][objects[i].animation][0] = Backend_LoadTexture(objectinfo[objecttype].texturename, ANIM_NULL, 0); // Load texture
+				objtextures[objecttype][objects[i].animation][0] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_NULL, 0); // Load texture
 			}
 		}
 		

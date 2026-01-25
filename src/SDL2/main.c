@@ -54,7 +54,7 @@ void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2) {
     SDL_RenderClear(renderer);
 }
 
-void* Backend_LoadTexture(char* texname, u8 animation, u8 frame) {
+void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame) {
 	SDL_Surface* srf;
 	SDL_Texture* tex;
 	char realname[20] = ""; // "Real" path of texture to load
@@ -65,6 +65,21 @@ void* Backend_LoadTexture(char* texname, u8 animation, u8 frame) {
 	} else {
 		sprintf(realname, "img/%s_idle%d_r.bmp", texname, frame);
 	}
+	
+	LogMessage("Loading object texture %s!\n", realname);
+	
+	srf = SDL_LoadBMP(realname);
+	tex = SDL_CreateTextureFromSurface(renderer, srf);
+	SDL_FreeSurface(srf); // We don't need the surface anymore, it's been converted to a texture
+	return (void*)tex;
+}
+
+void* Backend_LoadTexture(char* texname) {
+	SDL_Surface* srf;
+	SDL_Texture* tex;
+	char realname[20] = ""; // "Real" path of texture to load
+	
+	sprintf(realname, "img/%s.bmp", texname);
 	
 	LogMessage("Loading texture %s!\n", realname);
 	
@@ -88,6 +103,16 @@ void Backend_DrawTexture(void* texture, u16 x, u16 y) {
 	// Init the rectangle's size
 	SDL_QueryTexture(tex, NULL, NULL, &texrect.w, &texrect.h);
 	SDL_RenderCopy(renderer, tex, NULL, &texrect);
+}
+
+void Backend_GetTextureDimensions(void* texture, u32* width, u32* height) {
+	SDL_Texture* tex;
+	
+	// Convert to SDL_Texture
+	tex = (SDL_Texture*)texture;
+	
+	// Get texture width and height
+	SDL_QueryTexture(tex, NULL, NULL, width, height);	
 }
 
 void Backend_Update() {
