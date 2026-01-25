@@ -10,7 +10,16 @@ pkg_check_modules(SDL2_PKG sdl2)
 add_executable(${PROJECT_NAME} 
 	src/main.c
 	src/object.c
+	
+	#Object behaviours
+	src/obj_earless.c
+	
+	#Backend
 	src/SDL2/main.c
+)
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+	-g
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${SDL2_INCLUDE_DIRS})

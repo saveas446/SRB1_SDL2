@@ -5,6 +5,9 @@
 
 #include <stdbool.h>
 
+#define GAME_WIDTH 640
+#define GAME_HEIGHT 480
+
 // Button flags
 enum {
 	BT_BUTTON1 = 1, // Used for jumping in the original
@@ -31,8 +34,7 @@ typedef struct input_s {
 	u16 buttons;
 } input_t; 
 
-// Updated by the backend, read by the game itself.
-input_t input;
+extern input_t input;
 
 extern bool quitting;
 

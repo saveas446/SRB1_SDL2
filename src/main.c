@@ -12,6 +12,8 @@
 void SRB1_Main();
 void SRB1_Loop();
 
+// Updated by the backend, read by the game itself.
+input_t input;
 bool quitting = false;
 
 // For now every object just has one texture, later we'll add more
@@ -36,13 +38,26 @@ int main(int argc, char *argv[])
 }
 
 void SRB1_Main() {
-	Backend_InitGraphics(640, 480);
+	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	LoadObjects(&testscene);
 }
 
 void SRB1_Loop() {
 	while (!quitting) {
+		
+		// Run game logic
+		for (int i = 0; i < numobjects; i++) {
+			// Make sure it's not NULL
+			if (objects[i].loopfunc != NULL) {
+				// Run the object's loop function
+				objects[i].loopfunc(&objects[i]);
+			} else {
+				LogMessage("Object %d's loop function is NULL!\n", i);
+			}
+		}
+		
+		// Render
 		Backend_BeginRender();
 		for (int i = 0; i < numobjects; i++) {
 			if (textureloaded[objects[i].type]) {

@@ -16,10 +16,24 @@ void Backend_InitGraphics(u16 width, u16 height) {
         return;
     }
 
-    if (SDL_CreateWindowAndRenderer(width, height, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't create window and renderer: %s", SDL_GetError());
+	window = SDL_CreateWindow("", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, 0);
+	
+    if (!window) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't create window: %s", SDL_GetError());
         return;
     }	
+	
+	renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_PRESENTVSYNC);
+	
+    if (!renderer) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't create renderer: %s", SDL_GetError());
+        return;
+    }	
+	
+    /*if (SDL_CreateWindowAndRenderer(width, height, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't create window and renderer: %s", SDL_GetError());
+        return;
+    }*/	
 }
 
 void Backend_SetTitle(char* title) {
@@ -65,12 +79,41 @@ void Backend_DrawTexture(void* texture, u16 x, u16 y) {
 
 void Backend_Update() {
     SDL_Event event;
+	const u8* key_states;
 	
     SDL_PollEvent(&event);
-    if (event.type == SDL_QUIT) {
+	switch (event.type) {
+		case SDL_QUIT:
         Backend_Quit();
-		return;
+		case SDL_KEYDOWN:
+		break;
+		case SDL_KEYUP:
+		break;
 	}
+	
+	key_states = SDL_GetKeyboardState(NULL);
+
+	// If no keys are pressed that affect these values, they should remain at 0
+	input.axis_x = 0;
+	input.axis_y = 0;
+	
+    if (key_states[SDL_SCANCODE_LEFT]) {
+        input.axis_x = -32767;
+    } 
+	
+    if (key_states[SDL_SCANCODE_RIGHT]) {
+        input.axis_x = 32767;
+    } 
+	
+
+    if (key_states[SDL_SCANCODE_UP]) {
+        input.axis_y = 32767;
+    }
+	
+    if (key_states[SDL_SCANCODE_DOWN]) {
+        input.axis_y = -32767;
+    }
+	
 
     SDL_RenderPresent(renderer);
 }
