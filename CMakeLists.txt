@@ -16,7 +16,7 @@ add_executable(${PROJECT_NAME}
 	src/obj_earless.c
 	
 	#Backend
-	src/SDL2/main.c
+	SDL2/main.c
 )
 
 target_compile_options(${PROJECT_NAME} PRIVATE

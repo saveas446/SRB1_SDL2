@@ -127,6 +127,9 @@ void SRB1_Loop() {
 
 void LogMessage(char *msg, ...)
 {
+#ifdef SATURNRINGLIB
+	Backend_LogString(msg);
+#else
 	va_list args;
 	va_start(args, msg);
 
@@ -140,4 +143,5 @@ void LogMessage(char *msg, ...)
 	va_end(args);
 
 	Backend_LogString(buffer);
+#endif
 }

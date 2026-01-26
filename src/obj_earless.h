@@ -1,6 +1,6 @@
 #ifndef OBJ_EARLESS_H
 #define OBJ_EARLESS_H
 
-extern void EarlessInit();
-extern void EarlessLoop();
+extern void EarlessInit(void* object);
+extern void EarlessLoop(void* obj);
 #endif

@@ -1,6 +1,5 @@
-#include "../backend.h"
-#include "../main.h"
-#include "../types.h"
+#include "../src/backend.h"
+#include "../src/main.h"
 
 #include <stdbool.h>
 

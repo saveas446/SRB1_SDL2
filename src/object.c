@@ -74,9 +74,9 @@ void LoadObjects(scene_t* scene) {
 		
 		// Set animation
 		if (objectinfo[objecttype].animations.hasanimations) {
-			objects[i].direction = ANIM_IDLE;
+			objects[i].animation = ANIM_IDLE;
 		} else {
-			objects[i].direction = ANIM_NULL;
+			objects[i].animation = ANIM_NULL;
 		}
 		
 		objects[i].frame = 0;
