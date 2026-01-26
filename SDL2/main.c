@@ -88,6 +88,16 @@ void* Backend_LoadTexture(char* texname) {
 	return (void*)tex;
 }
 
+// It doesn't matter on SDL2
+void Backend_DrawObjTexture(void* texture, u16 x, u16 y) {
+	Backend_DrawTexture(texture, x, y);
+}
+
+void Backend_DrawGeoTexture(void* texture, u16 x, u16 y) {
+	Backend_DrawTexture(texture, x, y);
+}
+
+		
 void Backend_DrawTexture(void* texture, u16 x, u16 y) {
 	SDL_Texture* tex;
 	SDL_Rect texrect = {}; // Rect used for rendering	

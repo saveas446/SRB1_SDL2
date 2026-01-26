@@ -75,6 +75,15 @@ void* Backend_LoadTexture(char* texname) {
 
     return (void*)texindex;
 }
+ 
+// Just make it the same for now
+void Backend_DrawObjTexture(void* texture, u16 x, u16 y) {
+	Backend_DrawTexture(texture, x, y);
+}
+
+void Backend_DrawGeoTexture(void* texture, u16 x, u16 y) {
+	Backend_DrawTexture(texture, x, y);
+}
 
 void Backend_DrawTexture(void* texture, u16 x, u16 y) {
     u32 xpos = (u32)x - (SRL::TV::Width);
@@ -88,6 +97,11 @@ void Backend_DrawTexture(void* texture, u16 x, u16 y) {
     return;
 }
 
+// Maybe we should do something like this, upon examining SRL a bit further
+// SRL::VDP1::Texture current = SRL::VDP1::Textures[*tex];
+// *width = current::Width;
+// *height = current::Height;
+ 
 void Backend_GetTextureDimensions(void* texture, u32* width, u32* height) {
 	s32* tex = (s32*)texture;
 	

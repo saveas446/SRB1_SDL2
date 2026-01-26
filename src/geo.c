@@ -38,7 +38,7 @@ void DrawGeo(geometry_t* geo) {
 		// Draw as many times as we need to for scalex and scaley
 		for (int k = 0; k < geo->rects[i].scaley; k++) {
 			for (int j = 0; j < geo->rects[i].scalex; j++) {
-				Backend_DrawTexture(geotextures[recttype], x + (j*width), y + (k*height));
+				Backend_DrawGeoTexture(geotextures[recttype], x + (j*width), y + (k*height));
 			}
 		}
 	}

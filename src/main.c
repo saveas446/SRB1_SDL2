@@ -120,7 +120,7 @@ void SRB1_Loop() {
 		for (int i = 0; i < numobjects; i++) {
 			if (objtextureloaded[objects[i].type]) {
 				// oh god
-				Backend_DrawTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x, objects[i].y);
+				Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x, objects[i].y);
 			} else {
 				LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
 			}
