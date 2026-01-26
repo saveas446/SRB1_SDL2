@@ -62,7 +62,7 @@ void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame) {
 	if (animation == ANIM_NULL) {
 		sprintf(realname, "img/%s.bmp", texname);
 	} else {
-		sprintf(realname, "img/%s_idle%d_r.bmp", texname, frame);
+		sprintf(realname, "img/%s_I%dR.bmp", texname, frame);
 	}
 	
 	LogMessage("Loading object texture %s!\n", realname);
