@@ -29,7 +29,7 @@ SRL_INSTALL_ROOT ?= ../..
 # Find all .c and .cxx files
 SOURCES = $(patsubst ./%,%,$(shell find src/ -name '*.c')) 
 # SRL backend
-SOURCES += $(patsubst ./%,%,$(shell find srl/ -name '*.c'))
+SOURCES += $(patsubst ./%,%,$(shell find srl/ -name '*.cxx'))
 
 SYSFLAGS += -DSATURNRINGLIB
 

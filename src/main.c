@@ -100,7 +100,11 @@ void SRB1_Loop() {
 				if (!objects[i].animtimer) {
 					objects[i].frame++;
 					objects[i].frame %= objectinfo[objecttype].animations.numframes; // Make sure to only use frames that exist
+#ifdef SATURNRINGLIB
+					objects[i].animtimer = objectinfo[objecttype].animations.animspeed / 2;
+#else
 					objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
+#endif
 				} else {
 					objects[i].animtimer--;
 				}

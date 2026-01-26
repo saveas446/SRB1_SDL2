@@ -5,10 +5,10 @@ void* geotextures[NUM_GROUNDTYPES]; // Textures are marked as void pointers
 bool geotextureloaded[NUM_GROUNDTYPES];
 
 char* geonames[NUM_GROUNDTYPES] = {
-	"geo_kbzground",
-	"geo_kbzgroundf",
-	"geo_kbzgrass",
-	"geo_kbzbreak"
+	"KBZ001",
+	"KBZ002",
+	"KBZ003",
+	"KBZ004"
 };
 
 void LoadGeo(geometry_t* geo) {

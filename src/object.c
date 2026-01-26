@@ -14,7 +14,7 @@ u8 numobjects = 0; // None loaded on startup
 objectinfo_t objectinfo[NUMOBJECTS] = {
 	// OBJ_DUMMY
 	{
-	"blank", // Texture name
+	"BLANK", // Texture name
 	&BlankFunction, // Init function
 	&BlankFunction, // Loop function
 	false, // Has directions?
@@ -28,7 +28,7 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	
 	// OBJ_EARLESS
 	{
-	"earless", // Texture name
+	"EAR", // Texture name
 	&EarlessInit, // Init function
 	&EarlessLoop, // Loop function
 	true, // Has directions?	
@@ -42,7 +42,7 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	
 	// OBJ_CRAWLA
 	{
-	"crawla",
+	"CRAWLA",
 	&BlankFunction, // Init function
 	&BlankFunction, // Loop function
 	false, // Has directions?
