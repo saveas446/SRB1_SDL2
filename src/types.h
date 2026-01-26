@@ -17,5 +17,10 @@
 		u8 green;
 		u8 blue;
 	} color_t;
+	
+	typedef struct point_s {
+		u16 x;
+		u16 y;
+	} point_t;
 
 #endif

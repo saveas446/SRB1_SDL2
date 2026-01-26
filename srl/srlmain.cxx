@@ -1,13 +1,18 @@
 #include "../src/backend.h"
 #include "../src/main.h"
+#include "../src/types.h"
 
 #include <stdbool.h>
 
 #include <srl.hpp>
+#include <srl_log.hpp>
+
+void Backend_DrawTexture(void* texture, u16 x, u16 y);
 
 using namespace SRL::Types;
 using namespace SRL::Math::Types;
 using namespace SRL::Input;
+using namespace SRL::Logger;
 
 // Initialize gamepad on port 0
 Digital port0(0);
@@ -22,6 +27,7 @@ void Backend_SetTitle(char* title) {
 }
 
 void Backend_LogString(char* str) {
+	SRL::Debug::Print(1, 1, str);
     return;
 }
 
@@ -88,29 +94,34 @@ void Backend_DrawGeoTexture(void* texture, u16 x, u16 y) {
 void Backend_DrawTexture(void* texture, u16 x, u16 y) {
     u32 xpos = (u32)x - (SRL::TV::Width);
     u32 ypos = (u32)y - (SRL::TV::Height);
+	point_t dimensions;
     s32* tex = (s32*)texture;
     // Make sure it's not NULL
     if (tex) {
         Vector3D pos = Vector3D(Fxp::Convert(xpos >> 1), Fxp::Convert(ypos >> 1), 5000);
+		dimensions = Backend_GetTextureDimensions(texture);
+		pos.X = pos.X + Fxp::Convert(dimensions.x >> 2);
+		pos.Y = pos.Y + Fxp::Convert(dimensions.y >> 2);
+		
         SRL::Scene2D::DrawSprite(*tex, pos);
     }
     return;
 }
-
-// Maybe we should do something like this, upon examining SRL a bit further
-// SRL::VDP1::Texture current = SRL::VDP1::Textures[*tex];
-// *width = current::Width;
-// *height = current::Height;
  
-void Backend_GetTextureDimensions(void* texture, u32* width, u32* height) {
+point_t Backend_GetTextureDimensions(void* texture) {
 	s32* tex = (s32*)texture;
+	point_t dimensions;
+	SRL::VDP1::Texture current;
+	char dimensionstr[20];
 	
-	width = static_cast<u32*>(SRL::Memory::HighWorkRam::Malloc(sizeof(u32)));
-	height = static_cast<u32*>(SRL::Memory::HighWorkRam::Malloc(sizeof(u32)));
+	current = SRL::VDP1::Textures[*tex];
+	dimensions.x = current.Width << 1;
+	dimensions.y = current.Height << 1;
 	
-	*width = SRL::VDP1::Textures[*tex].Width;
-	*height = SRL::VDP1::Textures[*tex].Height;
-    return;
+	//snprintf(dimensionstr, 20, "x: %d, y: %d", dimensions.x, dimensions.y);
+	//SRL::Debug::Print(1,1, dimensionstr);
+	
+    return dimensions;
 }
 
 void Backend_Update() {

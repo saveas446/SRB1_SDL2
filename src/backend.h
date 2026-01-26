@@ -21,7 +21,7 @@ EXTERNC void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame);
 
 // Rendering functions
 EXTERNC void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2);
-EXTERNC void Backend_GetTextureDimensions(void* texture, u32* x, u32* y);
+EXTERNC point_t Backend_GetTextureDimensions(void* texture);
 EXTERNC void Backend_DrawObjTexture(void* texture, u16 x, u16 y);
 EXTERNC void Backend_DrawGeoTexture(void* texture, u16 x, u16 y);
 // Finish drawing

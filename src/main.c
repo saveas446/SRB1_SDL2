@@ -4,11 +4,15 @@
 #include "main.h"
 #include "types.h"
 
-#include <stdarg.h>
+
 #include <stdbool.h>
 #include <stddef.h>
+
+#ifndef SATURNRINGLIB
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#endif
 
 void SRB1_Main();
 void SRB1_Loop();
@@ -100,15 +104,11 @@ void SRB1_Loop() {
 				if (!objects[i].animtimer) {
 					objects[i].frame++;
 					objects[i].frame %= objectinfo[objecttype].animations.numframes; // Make sure to only use frames that exist
-#ifdef SATURNRINGLIB
-					objects[i].animtimer = objectinfo[objecttype].animations.animspeed / 2;
-#else
 					objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
-#endif
 				} else {
 					objects[i].animtimer--;
 				}
-			}	
+			}
 		}
 		
 		Backend_RenderBackground(testscene.bg, testscene.color1, testscene.color2);
@@ -116,7 +116,7 @@ void SRB1_Loop() {
 		// Geometry is just visual for now, collision will be done with it later
 		DrawGeo(testscene.geo);
 		
-		// Draw objects
+ 		// Draw objects
 		for (int i = 0; i < numobjects; i++) {
 			if (objtextureloaded[objects[i].type]) {
 				// oh god

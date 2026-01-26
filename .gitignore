@@ -119,3 +119,4 @@ build.ninja
 # Visual Studio files
 /.vs/
 /out/
+cd/data/0.bin
