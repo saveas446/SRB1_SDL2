@@ -19,8 +19,8 @@
 	} color_t;
 	
 	typedef struct point_s {
-		u16 x;
-		u16 y;
+		s32 x;
+		s32 y;
 	} point_t;
 
 #endif

@@ -8,6 +8,8 @@
 SDL_Window *window;
 SDL_Renderer *renderer;
 SDL_Surface *surface;
+
+void Backend_DrawTexture(void* texture, u16 x, u16 y);
 	
 void Backend_InitGraphics(u16 width, u16 height) {
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -114,14 +116,16 @@ void Backend_DrawTexture(void* texture, u16 x, u16 y) {
 	SDL_RenderCopy(renderer, tex, NULL, &texrect);
 }
 
-void Backend_GetTextureDimensions(void* texture, u32* width, u32* height) {
+point_t Backend_GetTextureDimensions(void* texture) {
 	SDL_Texture* tex;
+	point_t dimensions;
 	
 	// Convert to SDL_Texture
 	tex = (SDL_Texture*)texture;
 	
 	// Get texture width and height
-	SDL_QueryTexture(tex, NULL, NULL, width, height);	
+	SDL_QueryTexture(tex, NULL, NULL, &dimensions.x, &dimensions.y);	
+	return dimensions;
 }
 
 void Backend_Update() {
