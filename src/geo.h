@@ -11,12 +11,20 @@
 		NUM_GROUNDTYPES
 	} groundtype_t;
 	
+	typedef enum coltype_e {
+		COL_SOLID,
+		COL_ONEWAY,
+		COL_NONSOLID,
+		NUM_COLLISIONTYPES
+	} coltype_t;
+	
 	typedef struct rect_s {
 		groundtype_t type;
 		u8 x;
 		u8 y;
 		u8 scalex;
 		u8 scaley;
+		coltype_t coltype;
 	} rect_t;
 
 	typedef struct geometry_s {
