@@ -31,6 +31,20 @@ void Backend_LogString(char* str) {
     return;
 }
 
+u16 Backend_Min(u16 num1, u16 num2) {
+	if (num1 < num2)
+		return num1;
+	else 
+		return num2;
+}
+
+u16 Backend_Max(u16 num1, u16 num2) {
+	if (num1 > num2)
+		return num1;
+	else 
+		return num2;
+}
+
 void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2) {
     if (bgtype == BG_SOLIDCOLOR) {
         SRL::VDP2::SetBackColor(HighColor(color1.red, color1.green, color1.blue)); 	

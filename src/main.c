@@ -25,7 +25,7 @@ void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marke
 bool objtextureloaded[MAX_OBJECTS];
 
 //KBZ1 first screen
-geometry_t testgeo = {
+geometry_t kbz1_1geo = {
 	14,
 	{
 	{GEO_KBZGROUND, 68, 0, 3, 8},
@@ -45,13 +45,13 @@ geometry_t testgeo = {
 	},	
 };
 
-scene_t testscene = {
+scene_t kbz1_1 = {
 // BACKGROUND
 	BG_SOLIDCOLOR,
 	{0, 255, 255},
 	{0, 0, 0},
 // GEOMETRY
-	&testgeo,
+	&kbz1_1geo,
 // OBJECTS
 	4, // number of objects in scene
 	{
@@ -62,6 +62,33 @@ scene_t testscene = {
 	}
 };
 
+//KBZ1 first screen
+geometry_t coltestgeo = {
+	3,
+	{
+	{GEO_KBZGROUND, 0, 50, 24, 3},
+	{GEO_KBZGRASS, 0, 48, 40, 1},
+	{GEO_KBZGROUND, 30, 42, 3, 3}
+	},	
+};
+
+scene_t coltest = {
+// BACKGROUND
+	BG_SOLIDCOLOR,
+	{255, 255, 255},
+	{0, 0, 0},
+// GEOMETRY
+	&coltestgeo,
+// OBJECTS
+	1, // number of objects in scene
+	{
+	{OBJ_EARLESS, 64, 64, 0, 0}
+	}
+};
+
+
+scene_t* scene; // Currently loaded scene
+
 int main(int argc, char *argv[])
 {
 	SRB1_Main();
@@ -70,14 +97,17 @@ int main(int argc, char *argv[])
 }
 
 void SRB1_Main() {
+	
+	scene = &coltest;
+	
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
 	// This just loads the required textures for the geo, 
 	// it might do more when we're running collision checks and stuff later
-	LoadGeo(testscene.geo);
+	LoadGeo(scene->geo);
 	
-	LoadObjects(&testscene);
+	LoadObjects(scene);
 }
 
 void SRB1_Loop() {
@@ -111,16 +141,16 @@ void SRB1_Loop() {
 			}
 		}
 		
-		Backend_RenderBackground(testscene.bg, testscene.color1, testscene.color2);
+		Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
 		
 		// Geometry is just visual for now, collision will be done with it later
-		DrawGeo(testscene.geo);
+		DrawGeo(scene->geo);
 		
  		// Draw objects
 		for (int i = 0; i < numobjects; i++) {
 			if (objtextureloaded[objects[i].type]) {
 				// oh god
-				Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x, objects[i].y);
+				Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
 			} else {
 				LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
 			}

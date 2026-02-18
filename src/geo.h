@@ -24,6 +24,8 @@
 		rect_t rects[];
 	} geometry_t;
 	
+	extern void* geotextures[NUM_GROUNDTYPES];
+	
 	extern void LoadGeo(geometry_t* geo);
 	extern void DrawGeo(geometry_t* geo);
 	

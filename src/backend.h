@@ -15,6 +15,9 @@ EXTERNC void Backend_InitGraphics(u16 width, u16 height);
 EXTERNC void Backend_SetTitle(char* title);
 EXTERNC void Backend_LogString(char* str);
 
+EXTERNC u16 Backend_Min(u16 num1, u16 num2);
+EXTERNC u16 Backend_Max(u16 num1, u16 num2);
+
 // Load texture from file
 EXTERNC void* Backend_LoadTexture(char* texname);
 EXTERNC void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame);

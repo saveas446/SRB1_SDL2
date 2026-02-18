@@ -22,5 +22,5 @@
 		s32 x;
 		s32 y;
 	} point_t;
-
+	
 #endif

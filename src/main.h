@@ -56,6 +56,9 @@ typedef struct scene_s {
 	mapobject_t objects[];
 } scene_t;
 
+
+extern scene_t* scene;
+
 extern input_t input;
 
 extern bool quitting;

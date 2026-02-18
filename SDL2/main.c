@@ -45,6 +45,20 @@ void Backend_LogString(char* str) {
 	SDL_Log(str);
 }
 
+u16 Backend_Min(u16 num1, u16 num2) {
+	if (num1 < num2)
+		return num1;
+	else 
+		return num2;
+}
+
+u16 Backend_Max(u16 num1, u16 num2) {
+	if (num1 > num2)
+		return num1;
+	else 
+		return num2;
+}
+
 void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2) {
 	if (bgtype == BG_SOLIDCOLOR) {
 		SDL_SetRenderDrawColor(renderer, color1.red, color1.green, color1.blue, 0x00);
@@ -132,6 +146,8 @@ void Backend_Update() {
     SDL_Event event;
 	const u8* key_states;
 	
+	input.buttons = 0;
+	
     SDL_PollEvent(&event);
 	switch (event.type) {
 		case SDL_QUIT:
@@ -163,6 +179,10 @@ void Backend_Update() {
 	
     if (key_states[SDL_SCANCODE_DOWN]) {
         input.axis_y = -32767;
+    }
+	
+    if (key_states[SDL_SCANCODE_LSHIFT] || key_states[SDL_SCANCODE_RSHIFT]) {
+        input.buttons |= BT_BUTTON1;
     }
 	
 

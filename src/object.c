@@ -103,8 +103,8 @@ void LoadObjects(scene_t* scene) {
 			LogMessage("Object %d's init function is NULL!\n", i);
 		}
 		
-		objects[i].x = scene->objects[i].x;
-		objects[i].y = scene->objects[i].y;
+		objects[i].x = scene->objects[i].x << 3;
+		objects[i].y = scene->objects[i].y << 3;
 	}
 }
 

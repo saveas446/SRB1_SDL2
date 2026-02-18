@@ -33,6 +33,11 @@ typedef enum animation_e {
 	NUMANIMATIONS
 } animation_t;	
 
+// Object flags
+typedef enum objectflag_e {
+	OBF_ONGROUND = 0x01,
+	NUMFLAGS
+} objectflag_t;	
 
 // Extremely rudimentary for now
 typedef struct animdef_s {
@@ -45,8 +50,13 @@ typedef struct animdef_s {
 // It's a void pointer because you can't use a pointer to a structure that hasn't been defined in the header yet
 typedef struct object_s {
 	objecttype_t type;
-	u16 x;
-	u16 y;
+	// Position
+	// 1 unit is 1/8th of a pixel
+	s16 x;
+	s16 y;
+	// Velocity
+	s16 vx;
+	s16 vy;
 	u16 flags;
 	void (*initfunc)(void*); // Run when the object is created
 	void (*loopfunc)(void*); // Run every frame by the object
