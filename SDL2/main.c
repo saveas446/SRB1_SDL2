@@ -181,10 +181,27 @@ void Backend_Update() {
         input.axis_y = -32767;
     }
 	
-    if (key_states[SDL_SCANCODE_LSHIFT] || key_states[SDL_SCANCODE_RSHIFT]) {
+	// TODO: Implement redefinable Button 1 and Button 2 like in TGF
+	
+	// Button 1
+    if (key_states[SDL_SCANCODE_RETURN]) {
         input.buttons |= BT_BUTTON1;
     }
 	
+	// Button 2
+    if (key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) {
+        input.buttons |= BT_BUTTON2;
+    }
+	
+	// Pause
+    if ((key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) && key_states[SDL_SCANCODE_P]) {
+        input.buttons |= BT_PAUSE;
+    }
+
+	// Debug
+    if (key_states[SDL_SCANCODE_TAB]) {
+        input.buttons |= BT_DEBUG;
+    }	
 
     SDL_RenderPresent(renderer);
 }

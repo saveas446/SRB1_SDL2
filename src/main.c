@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "debug.h"
 #include "object.h"
 #include "objectfunc.h"
 #include "main.h"
@@ -20,6 +21,8 @@ void SRB1_Loop();
 // Updated by the backend, read by the game itself.
 input_t input;
 bool quitting = false;
+
+bool editmode = false;
 
 void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool objtextureloaded[MAX_OBJECTS];
@@ -106,8 +109,6 @@ void SRB1_Main() {
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	// This just loads the required textures for the geo, 
-	// it might do more when we're running collision checks and stuff later
 	LoadGeo(scene->geo);
 	
 	LoadObjects(scene);
@@ -119,45 +120,65 @@ void SRB1_Loop() {
 	
 	while (!quitting) {
 		
-		// Run game logic
-		for (int i = 0; i < numobjects; i++) {
-			// Make sure it's not NULL
-			if (objects[i].loopfunc != NULL) {
-				// Run the object's loop function
-				objects[i].loopfunc(&objects[i]);
-			} else {
-				LogMessage("Object %d's loop function is NULL!\n", i);
+	// I don't care enough to implement this on other platforms. Logically editing should only happen on PC
+	#ifndef SATURNRINGLIB
+		if (input.buttons & BT_DEBUG) { 
+			editmode = true;
+			LogMessage("Enabled edit mode!\n");
+				
+			// Reset object X and Y positions
+			for (int i = 0; i < scene->numobjects; i++) {
+				objects[i].x = scene->objects[i].x << 3;
+				objects[i].y = scene->objects[i].y << 3;
 			}
-			
-			// Animation updates
-			objecttype = objects[i].type;
-			
-			// If object has animations, update animation state
-			if (objectinfo[objecttype].animations.hasanimations) {
-				if (!objects[i].animtimer) {
-					objects[i].frame++;
-					objects[i].frame %= objectinfo[objecttype].animations.numframes; // Make sure to only use frames that exist
-					objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
-				} else {
-					objects[i].animtimer--;
+		}
+	
+		EditMode();
+	#endif
+		
+			// Only run game logic if not in edit mode
+			if (!editmode) {
+				// Run game logic
+				for (int i = 0; i < numobjects; i++) {
+					// Make sure it's not NULL
+					if (objects[i].loopfunc != NULL) {
+						// Run the object's loop function
+						objects[i].loopfunc(&objects[i]);
+					} else {
+						LogMessage("Object %d's loop function is NULL!\n", i);
+					}
+					
+					// Animation updates
+					objecttype = objects[i].type;
+					
+					// If object has animations, update animation state
+					if (objectinfo[objecttype].animations.hasanimations) {
+						if (!objects[i].animtimer) {
+							objects[i].frame++;
+							objects[i].frame %= objectinfo[objecttype].animations.numframes; // Make sure to only use frames that exist
+							objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
+						} else {
+							objects[i].animtimer--;
+						}
+					}
 				}
 			}
-		}
-		
-		Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
-		
-		// Geometry is just visual for now, collision will be done with it later
-		DrawGeo(scene->geo);
-		
- 		// Draw objects
-		for (int i = 0; i < numobjects; i++) {
-			if (objtextureloaded[objects[i].type]) {
-				// oh god
-				Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
-			} else {
-				LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
+			
+			Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
+			
+			// Geometry is just visual for now, collision will be done with it later
+			DrawGeo();
+			
+			// Draw objects
+			for (int i = 0; i < numobjects; i++) {
+				if (objtextureloaded[objects[i].type]) {
+					// oh god
+					Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
+				} else {
+					LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
+				}
 			}
-		}
+		
 		Backend_Update();
 	}
 }

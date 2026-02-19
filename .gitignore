@@ -120,3 +120,4 @@ build.ninja
 /.vs/
 /out/
 cd/data/0.bin
+bin/out.c

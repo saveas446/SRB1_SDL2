@@ -3,6 +3,8 @@
 
 	#include "types.h"
 	
+	#define MAX_GEOS 50
+	
 	typedef enum groundtype_e {
 		GEO_KBZGROUND,
 		GEO_KBZGROUNDFLIP,
@@ -34,7 +36,10 @@
 	
 	extern void* geotextures[NUM_GROUNDTYPES];
 	
+	extern u8 numgeos;
+	extern rect_t geos[MAX_GEOS];
+	
 	extern void LoadGeo(geometry_t* geo);
-	extern void DrawGeo(geometry_t* geo);
+	extern void DrawGeo();
 	
 #endif

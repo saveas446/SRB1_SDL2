@@ -4,6 +4,9 @@
 void* geotextures[NUM_GROUNDTYPES]; // Textures are marked as void pointers
 bool geotextureloaded[NUM_GROUNDTYPES];
 
+u8 numgeos;
+rect_t geos[MAX_GEOS];
+
 char* geonames[NUM_GROUNDTYPES] = {
 	"KBZ001",
 	"KBZ002",
@@ -12,6 +15,8 @@ char* geonames[NUM_GROUNDTYPES] = {
 };
 
 void LoadGeo(geometry_t* geo) {
+	
+	numgeos = geo->numrects;
 	groundtype_t recttype;
 	for (int i = 0; i < geo->numrects; i++) {
 		recttype = geo->rects[i].type;
@@ -19,25 +24,28 @@ void LoadGeo(geometry_t* geo) {
 			geotextures[recttype] = Backend_LoadTexture(geonames[recttype]);
 			geotextureloaded[recttype] = true;
 		}
+		
+		// Copy geo data to the list of geos
+		geos[i] = geo->rects[i];
 	}
 }
 
-void DrawGeo(geometry_t* geo) {
+void DrawGeo() {
 	groundtype_t recttype;
 	u16 x;
 	u16 y;
 	point_t dimensions;
 	
-	for (int i = 0; i < geo->numrects; i++) {
-		recttype = geo->rects[i].type;
-		x = geo->rects[i].x * 8;
-		y = geo->rects[i].y * 8;
+	for (int i = 0; i < numgeos; i++) {
+		recttype = geos[i].type;
+		x = geos[i].x * 8;
+		y = geos[i].y * 8;
 			
 		dimensions = Backend_GetTextureDimensions(geotextures[recttype]);
 			
  		// Draw as many times as we need to for scalex and scaley
-		for (int k = 0; k < geo->rects[i].scaley; k++) {
-			for (int j = 0; j < geo->rects[i].scalex; j++) {
+		for (int k = 0; k < geos[i].scaley; k++) {
+			for (int j = 0; j < geos[i].scalex; j++) {
 				Backend_DrawGeoTexture(geotextures[recttype], x + (j*dimensions.x), y + (k*dimensions.y));
 			}
 		}

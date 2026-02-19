@@ -83,4 +83,6 @@ typedef struct objectinfo_s {
 	animdef_t animations; // Defines how this object animates, NULL if it does not
 } objectinfo_t;
 
+extern u8 numobjects;
+
 #endif

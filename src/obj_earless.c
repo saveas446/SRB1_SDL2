@@ -17,25 +17,25 @@ void EarlessCollision(object_t* object) {
 	object->flags &= ~OBF_ONGROUND;
 	
 	// Handle geo collision
-	for (int i = 0; i < scene->geo->numrects; i++) {
+	for (int i = 0; i < numgeos; i++) {
 		
-		if (scene->geo->rects[i].coltype == COL_NONSOLID)
+		if (geos[i].coltype == COL_NONSOLID)
 			continue;
 
-			point_t geodimensions = Backend_GetTextureDimensions(geotextures[scene->geo->rects[i].type]);
+			point_t geodimensions = Backend_GetTextureDimensions(geotextures[geos[i].type]);
 			
 			
 			// Adjust geo position and scale
-			geox = scene->geo->rects[i].x * 8 * 8;
-			geoy = scene->geo->rects[i].y * 8 * 8;
+			geox = geos[i].x * 8 * 8;
+			geoy = geos[i].y * 8 * 8;
 			
 			
 				
-			geodimensions.x = (geodimensions.x * scene->geo->rects[i].scalex) << 3;
-			geodimensions.y = (geodimensions.y * scene->geo->rects[i].scaley) << 3;
+			geodimensions.x = (geodimensions.x * geos[i].scalex) << 3;
+			geodimensions.y = (geodimensions.y * geos[i].scaley) << 3;
 			
 			// Shortened version that only handles collisions from above
-			if (scene->geo->rects[i].coltype == COL_ONEWAY) {
+			if (geos[i].coltype == COL_ONEWAY) {
 				if (object->x + playdimensions.x > geox && object->x < geox + geodimensions.x &&                            
 					object->y + playdimensions.y > geoy && object->y < geoy + geodimensions.y) {	
 					
@@ -52,7 +52,7 @@ void EarlessCollision(object_t* object) {
 				}
 			}
 				
-			if (scene->geo->rects[i].coltype == COL_SOLID) {
+			if (geos[i].coltype == COL_SOLID) {
 				// Is the player colliding with the ground?
 				if (object->x + playdimensions.x > geox && object->x < geox + geodimensions.x &&                            
 					object->y + playdimensions.y > geoy && object->y < geoy + geodimensions.y) {	

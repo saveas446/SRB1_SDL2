@@ -8,6 +8,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL2_PKG sdl2)
 
 add_executable(${PROJECT_NAME} 
+	src/debug.c
 	src/geo.c
 	src/main.c
 	src/object.c
