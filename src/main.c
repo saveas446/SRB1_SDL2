@@ -1,5 +1,7 @@
 #include "backend.h"
+#ifndef SATURNRINGLIB
 #include "debug.h"
+#endif
 #include "object.h"
 #include "objectfunc.h"
 #include "main.h"
@@ -24,46 +26,47 @@ bool quitting = false;
 
 bool editmode = false;
 
+u16 framecounter;
+
 void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool objtextureloaded[MAX_OBJECTS];
 
-//KBZ1 first screen
-geometry_t kbz1_1geo = {
+geometry_t kbz1_1_geo = {
 	14,
 	{
-	{GEO_KBZGROUND, 68, 0, 3, 8, COL_SOLID},
-	{GEO_KBZGRASS, 34, 14, 14, 1, COL_SOLID},
-	{GEO_KBZGROUND, 34, 16, 3, 2, COL_SOLID},
-	{GEO_KBZGRASS, 0, 18, 10, 1, COL_SOLID},
-	{GEO_KBZGROUND, 0, 20, 5, 2, COL_SOLID},
-	{GEO_KBZGRASS, 30, 28, 8, 1, COL_SOLID},
-	{GEO_KBZGROUNDFLIP, 30, 30, 4, 3, COL_SOLID},
-	{GEO_KBZGROUND, 46, 16, 4, 20, COL_SOLID},
-	{GEO_KBZGRASS, 0, 34, 8, 1, COL_SOLID},
-	{GEO_KBZGROUND, 0, 36, 4, 1, COL_SOLID},
-	{GEO_KBZGROUND, 0, 40, 6, 2, COL_SOLID},
-	{GEO_KBZGRASS, 0, 38, 12, 1, COL_SOLID},
-	{GEO_KBZGROUND, 0, 50, 24, 3, COL_SOLID},
-	{GEO_KBZGRASS, 0, 48, 40, 1, COL_SOLID}
-	},	
+	{0, 68, 0, 3, 8},
+	{2, 34, 14, 14, 1},
+	{0, 34, 16, 3, 2},
+	{2, 0, 18, 10, 1},
+	{0, 0, 20, 5, 2},
+	{2, 30, 28, 8, 1},
+	{1, 30, 30, 4, 3},
+	{0, 46, 16, 4, 20},
+	{2, 0, 34, 8, 1},
+	{0, 0, 36, 4, 1},
+	{0, 0, 40, 6, 2},
+	{2, 0, 38, 12, 1},
+	{0, 0, 50, 24, 3},
+	{2, 0, 48, 40, 1}
+	}
 };
-
 scene_t kbz1_1 = {
 // BACKGROUND
-	BG_SOLIDCOLOR,
+	0,
 	{0, 255, 255},
 	{0, 0, 0},
 // GEOMETRY
-	&kbz1_1geo,
+	&kbz1_1_geo,
 // OBJECTS
 	4, // number of objects in scene
 	{
-	{OBJ_EARLESS, 64, 64, 0, 0},
-	{OBJ_CRAWLA, 96, 128, 0, 0},
-	{OBJ_CRAWLA, 256, 64, 0, 0},
-	{OBJ_CRAWLA, 384, 384, 0, 0}
+	{1, 311, 316, 0, 0},
+	{2, 146, 271, 0, 0},
+	{2, 130, 111, 0, 0},
+	{2, 176, 351, 0, 0}
 	}
 };
+
 
 //Collision testing map
 geometry_t coltestgeo = {
@@ -104,7 +107,7 @@ int main(int argc, char *argv[])
 
 void SRB1_Main() {
 	
-	scene = &coltest;
+	scene = &kbz1_1;
 	
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
@@ -117,6 +120,8 @@ void SRB1_Main() {
 void SRB1_Loop() {
 	objecttype_t objecttype = OBJ_DUMMY;
 	color_t color;
+	
+	framecounter = 0;
 	
 	while (!quitting) {
 		
@@ -173,13 +178,17 @@ void SRB1_Loop() {
 			for (int i = 0; i < numobjects; i++) {
 				if (objtextureloaded[objects[i].type]) {
 					// oh god
-					Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
+					
+					// Flash if selected and changing objects in edit mode
+					if (!editmode || !(currentmode == OBJECT_MODE && selection == i && enableblinking && !(framecounter & 16)))
+						Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
 				} else {
 					LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
 				}
 			}
-		
+			
 		Backend_Update();
+		framecounter++;
 	}
 }
 

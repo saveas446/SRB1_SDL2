@@ -148,6 +148,8 @@ void Backend_Update() {
 	
 	input.buttons = 0;
 	
+	key_states = SDL_GetKeyboardState(NULL);
+	
     SDL_PollEvent(&event);
 	switch (event.type) {
 		case SDL_QUIT:
@@ -157,8 +159,6 @@ void Backend_Update() {
 		case SDL_KEYUP:
 		break;
 	}
-	
-	key_states = SDL_GetKeyboardState(NULL);
 
 	// If no keys are pressed that affect these values, they should remain at 0
 	input.axis_x = 0;
@@ -197,7 +197,17 @@ void Backend_Update() {
     if ((key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) && key_states[SDL_SCANCODE_P]) {
         input.buttons |= BT_PAUSE;
     }
+	
+	// Toggle music
+    if ((key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) && key_states[SDL_SCANCODE_M]) {
+        input.buttons |= BT_TOGGLEMUSIC;
+    }
 
+	// Toggle SFX
+    if ((key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) && key_states[SDL_SCANCODE_S]) {
+        input.buttons |= BT_TOGGLESFX;
+    }
+	
 	// Debug
     if (key_states[SDL_SCANCODE_TAB]) {
         input.buttons |= BT_DEBUG;

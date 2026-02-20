@@ -40,7 +40,7 @@ typedef struct input_s {
 	// Directional input, set to very high values when not using a joystick
 	s16 axis_x;
 	s16 axis_y;
-	u16 buttons;
+	u16 buttons; // Are the buttons pressed?
 } input_t; 
 
 typedef enum bgtype_e {
@@ -60,12 +60,10 @@ typedef struct scene_s {
 
 
 extern scene_t* scene;
-
 extern input_t input;
-
 extern bool quitting;
-
 extern bool editmode;
+extern u16 framecounter;
 
 extern void LogMessage(char *msg, ...);
 
