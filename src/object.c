@@ -18,12 +18,14 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	&BlankFunction, // Init function
 	&BlankFunction, // Loop function
 	false, // Has directions?
-		{
-		false, // Has animations
-		false, // Has idle animation
-		0, // Number of frames
-		0 // Animation speed
-		},
+	false, // Has animations?
+	{
+		{false,0,0}, // Anim 0
+		{false,0,0}, // Anim 1
+		{false,0,0}, // Anim 2
+		{false,0,0}, // Anim 3
+		{false,0,0}  // Anim 4
+	}
 	},
 	
 	// OBJ_EARLESS
@@ -31,13 +33,20 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	"EAR", // Texture name
 	&EarlessInit, // Init function
 	&EarlessLoop, // Loop function
-	true, // Has directions?	
+	true, // Has directions?
+	true, // Has animations?
+	{
+		// ANIM 0 - IDLE
 		{
-		true, // Has animations
-		true, // Has idle animation
+		true, // Animation exists
 		6, // Number of frames
 		10 // Animation speed
 		},
+		{false,0,0}, // Anim 1
+		{false,0,0}, // Anim 2
+		{false,0,0}, // Anim 3
+		{false,0,0}  // Anim 4
+	}
 	},
 	
 	// OBJ_CRAWLA
@@ -46,12 +55,14 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	&BlankFunction, // Init function
 	&BlankFunction, // Loop function
 	false, // Has directions?
-		{
-		false, // Has animations
-		false, // Has idle animation
-		0, // Number of frames
-		0 // Animation speed
-		},
+	false, // Has animations?
+	{
+		{false,0,0}, // Anim 0
+		{false,0,0}, // Anim 1
+		{false,0,0}, // Anim 2
+		{false,0,0}, // Anim 3
+		{false,0,0}  // Anim 4
+	}
 	}
 };
 
@@ -73,22 +84,22 @@ void LoadObjects(scene_t* scene) {
 		}
 		
 		// Set animation
-		if (objectinfo[objecttype].animations.hasanimations) {
-			objects[i].animation = ANIM_IDLE;
+		if (objectinfo[objecttype].hasanimations) {
+			objects[i].animation = ANIM_0;
 		} else {
 			objects[i].animation = ANIM_NULL;
 		}
 		
 		objects[i].frame = 0;
-		objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
+		objects[i].animtimer = objectinfo[objecttype].animations[0].animspeed;
 		
 		// If texture is not already loaded, load it
 		if (!objtextureloaded[objecttype]) {
 			objtextureloaded[objecttype] = true; // Mark texture as loaded
-			if (objectinfo[objecttype].animations.hasanimations) {
+			if (objectinfo[objecttype].hasanimations) {
 				// Go through each frame and load it
-				for (u8 j = 0; j < objectinfo[objecttype].animations.numframes; j++) {
-					objtextures[objecttype][objects[i].animation][j] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_IDLE, j); // Load texture
+				for (u8 j = 0; j < objectinfo[objecttype].animations[0].numframes; j++) {
+					objtextures[objecttype][objects[i].animation][j] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_0, j); // Load texture
 				}
 			} else {
 				objtextures[objecttype][objects[i].animation][0] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_NULL, 0); // Load texture

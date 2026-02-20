@@ -157,11 +157,11 @@ void SRB1_Loop() {
 					objecttype = objects[i].type;
 					
 					// If object has animations, update animation state
-					if (objectinfo[objecttype].animations.hasanimations) {
+					if (objectinfo[objecttype].hasanimations) {
 						if (!objects[i].animtimer) {
 							objects[i].frame++;
-							objects[i].frame %= objectinfo[objecttype].animations.numframes; // Make sure to only use frames that exist
-							objects[i].animtimer = objectinfo[objecttype].animations.animspeed;
+							objects[i].frame %= objectinfo[objecttype].animations[objects[i].animation-1].numframes; // Make sure to only use frames that exist
+							objects[i].animtimer = objectinfo[objecttype].animations[objects[i].animation-1].animspeed;
 						} else {
 							objects[i].animtimer--;
 						}

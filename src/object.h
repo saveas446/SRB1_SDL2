@@ -18,18 +18,17 @@ typedef enum objecttype_e {
 typedef enum direction_e {
 	DIR_NULL = 0,
 	DIR_LEFT,
-	DIR_RIGHT,
-	DIR_UP,
-	DIR_DOWN
+	DIR_RIGHT
 } direction_t;	
 
 // Object directions
 typedef enum animation_e {
 	ANIM_NULL = 0,
-	ANIM_IDLE,
-	ANIM_WALKING,
-	ANIM_RUNNING,
-	ANIM_JUMPING,
+	ANIM_0,
+	ANIM_1,
+	ANIM_2,
+	ANIM_3,
+	ANIM_4,
 	NUMANIMATIONS
 } animation_t;	
 
@@ -41,8 +40,7 @@ typedef enum objectflag_e {
 
 // Extremely rudimentary for now
 typedef struct animdef_s {
-	bool hasanimations;
-	bool hasidle;
+	bool exists;
 	u8 numframes;
 	u8 animspeed;
 } animdef_t;
@@ -80,7 +78,8 @@ typedef struct objectinfo_s {
 	void (*initfunc)(void*); // Run when the object is created
 	void (*loopfunc)(void*); // Run every frame by the object
 	bool hasdirections; // Does this object have directions or just face one way?
-	animdef_t animations; // Defines how this object animates, NULL if it does not
+	bool hasanimations; // Does this object have animations or use one static sprite?
+	animdef_t animations[5]; // Defines how this object animates (anim 0-4)
 } objectinfo_t;
 
 extern u8 numobjects;
