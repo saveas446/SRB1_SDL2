@@ -19,6 +19,7 @@ const char* coltypes[NUM_COLLISIONTYPES] = {
 
 void ExportScene() {
 			char exportbuf[100];
+			LogMessage("Exporting level...\n");
 			
 			// SDL2's file handling wasn't working
 			FILE* export = fopen("out.c", "w");

@@ -51,7 +51,7 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	
 	// OBJ_CRAWLA
 	{
-	"CRAWLA",
+	"CRW",
 	&BlankFunction, // Init function
 	&BlankFunction, // Loop function
 	false, // Has directions?
