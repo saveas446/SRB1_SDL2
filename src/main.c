@@ -34,20 +34,20 @@ bool objtextureloaded[MAX_OBJECTS];
 geometry_t kbz1_1_geo = {
 	14,
 	{
-	{0, 68, 0, 3, 8},
-	{2, 34, 14, 14, 1},
-	{0, 34, 16, 3, 2},
-	{2, 0, 18, 10, 1},
-	{0, 0, 20, 5, 2},
-	{2, 30, 28, 8, 1},
-	{1, 30, 30, 4, 3},
-	{0, 46, 16, 4, 20},
-	{2, 0, 34, 8, 1},
-	{0, 0, 36, 4, 1},
-	{0, 0, 40, 6, 2},
-	{2, 0, 38, 12, 1},
-	{0, 0, 50, 24, 3},
-	{2, 0, 48, 40, 1}
+	{0, 68, 0, 3, 8, COL_SOLID},
+	{2, 34, 14, 14, 1, COL_ONEWAY},
+	{0, 34, 16, 3, 2, COL_NONSOLID},
+	{2, 0, 18, 10, 1, COL_ONEWAY},
+	{0, 0, 20, 5, 2, COL_NONSOLID},
+	{2, 30, 28, 8, 1, COL_ONEWAY},
+	{1, 30, 30, 4, 3, COL_NONSOLID},
+	{0, 46, 16, 4, 20, COL_SOLID},
+	{2, 0, 34, 8, 1, COL_ONEWAY},
+	{0, 0, 36, 4, 1, COL_NONSOLID},
+	{0, 0, 40, 6, 2, COL_NONSOLID},
+	{2, 0, 38, 12, 1, COL_ONEWAY},
+	{0, 0, 50, 24, 3, COL_SOLID},
+	{2, 0, 48, 40, 1, COL_SOLID}
 	}
 };
 scene_t kbz1_1 = {
@@ -66,6 +66,7 @@ scene_t kbz1_1 = {
 	{2, 176, 351, 0, 0}
 	}
 };
+
 
 
 //Collision testing map
@@ -179,8 +180,10 @@ void SRB1_Loop() {
 				if (objtextureloaded[objects[i].type]) {
 					// oh god
 					
+#ifndef SATURNRINGLIB
 					// Flash if selected and changing objects in edit mode
 					if (!editmode || !(currentmode == OBJECT_MODE && selection == i && enableblinking && !(framecounter & 16)))
+#endif
 						Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
 				} else {
 					LogMessage("Texture not loaded for object index %d!\n", objects[i].type);

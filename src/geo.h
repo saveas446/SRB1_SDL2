@@ -14,7 +14,7 @@
 	} groundtype_t;
 	
 	typedef enum coltype_e {
-		COL_SOLID,
+		COL_SOLID = 0,
 		COL_ONEWAY,
 		COL_NONSOLID,
 		NUM_COLLISIONTYPES

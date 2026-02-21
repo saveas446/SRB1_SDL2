@@ -5,7 +5,7 @@
 #define MAX_OBJECTS 50
 
 // This should be enough for now
-#define MAX_FRAMES 10
+#define MAX_FRAMES 8
 
 typedef enum objecttype_e {
 	OBJ_DUMMY = 0, // Does nothing when placed. Just occupies slot 0

@@ -206,9 +206,20 @@ void Backend_Update() {
         input.buttons |= BT_BUTTON2;
     }
 	
+	// Skip cutscene / menu select
+    if (key_states[SDL_SCANCODE_SPACE] || key_states[SDL_SCANCODE_RETURN]) {
+        input.buttons |= BT_SKIPCUTSCENE;
+    }
+	
 	// Pause
     if ((key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) && key_states[SDL_SCANCODE_P]) {
         input.buttons |= BT_PAUSE;
+    }
+
+
+	// Controls
+    if ((key_states[SDL_SCANCODE_LCTRL] || key_states[SDL_SCANCODE_RCTRL]) && key_states[SDL_SCANCODE_Y]) {
+        input.buttons |= BT_CONTROLS;
     }
 	
 	// Toggle music
