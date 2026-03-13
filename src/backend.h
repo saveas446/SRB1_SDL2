@@ -27,6 +27,7 @@ EXTERNC void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t c
 EXTERNC point_t Backend_GetTextureDimensions(void* texture);
 EXTERNC void Backend_DrawObjTexture(void* texture, u16 x, u16 y);
 EXTERNC void Backend_DrawGeoTexture(void* texture, u16 x, u16 y);
+EXTERNC void Backend_DrawTexture(void* texture, u16 x, u16 y);
 // Finish drawing
 EXTERNC void Backend_Update();
 

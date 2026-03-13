@@ -31,6 +31,10 @@ u16 framecounter;
 void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool objtextureloaded[MAX_OBJECTS];
 
+void* rings;
+void* numbers[10]; // 0-9 graphics
+void* soniclives;
+
 geometry_t kbz1_1_geo = {
 	14,
 	{
@@ -58,12 +62,13 @@ scene_t kbz1_1 = {
 // GEOMETRY
 	&kbz1_1_geo,
 // OBJECTS
-	4, // number of objects in scene
+	5, // number of objects in scene
 	{
 	{1, 311, 316, 0, 0},
 	{2, 146, 271, 0, 0},
 	{2, 130, 111, 0, 0},
-	{2, 176, 351, 0, 0}
+	{2, 176, 351, 0, 0},
+	{OBJ_RING, 64, 351, 0, 0}
 	}
 };
 
@@ -106,6 +111,27 @@ int main(int argc, char *argv[])
     return 0;
 }
 
+void LoadScene(scene_t* scene) {
+	LoadGeo(scene->geo);
+	LoadObjects(scene);
+}
+
+// Load HUD textures
+void LoadHUD() {
+	rings = Backend_LoadTexture("HUD_RNGS");
+	soniclives = Backend_LoadTexture("HUD_SONC");
+	numbers[0] = Backend_LoadTexture("HUD_0");
+	numbers[1] = Backend_LoadTexture("HUD_1");
+	numbers[2] = Backend_LoadTexture("HUD_2");
+	numbers[3] = Backend_LoadTexture("HUD_3");
+	numbers[4] = Backend_LoadTexture("HUD_4");
+	numbers[5] = Backend_LoadTexture("HUD_5");
+	numbers[6] = Backend_LoadTexture("HUD_6");
+	numbers[7] = Backend_LoadTexture("HUD_7");
+	numbers[8] = Backend_LoadTexture("HUD_8");
+	numbers[9] = Backend_LoadTexture("HUD_9");
+}
+
 void SRB1_Main() {
 	
 	scene = &kbz1_1;
@@ -113,9 +139,34 @@ void SRB1_Main() {
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	LoadGeo(scene->geo);
+	LoadScene(scene);
+	LoadHUD();
+}
+
+// Draw number with the default Clickteam counter graphics
+// Maxes out at 999
+void DrawNumber(u16 number, u16 x, u16 y) {
 	
-	LoadObjects(scene);
+	// Ones digit
+	Backend_DrawTexture(numbers[number % 10], x, y);
+		
+	// Tens digit
+	if (number > 9) {
+		Backend_DrawTexture(numbers[((number % 100) - number % 10) / 10], x-12, y);
+	}
+	
+	// Hundreds digit
+	if (number > 99) {
+		Backend_DrawTexture(numbers[(number % 1000 - (number % 100) - (number % 10)) / 100], x-24, y);
+	}
+}
+
+// Draw HUD
+void DrawHUD() {
+	Backend_DrawTexture(rings, 5, 11);
+	Backend_DrawTexture(soniclives, 0, 435);
+	DrawNumber(0, 67, 5); // Rings counter
+	DrawNumber(3, 76, 453); // Rings counter
 }
 
 void SRB1_Loop() {
@@ -146,6 +197,10 @@ void SRB1_Loop() {
 			if (!editmode) {
 				// Run game logic
 				for (int i = 0; i < numobjects; i++) {
+					
+					if (!objects[i].enabled)
+						continue;
+					
 					// Make sure it's not NULL
 					if (objects[i].loopfunc != NULL) {
 						// Run the object's loop function
@@ -177,6 +232,10 @@ void SRB1_Loop() {
 			
 			// Draw objects
 			for (int i = 0; i < numobjects; i++) {
+				
+				if (!objects[i].enabled)
+					continue;
+					
 				if (objtextureloaded[objects[i].type]) {
 					// oh god
 					
@@ -189,6 +248,8 @@ void SRB1_Loop() {
 					LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
 				}
 			}
+			
+			DrawHUD();
 			
 		Backend_Update();
 		framecounter++;

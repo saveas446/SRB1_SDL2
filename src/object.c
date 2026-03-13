@@ -63,6 +63,27 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 		{false,0,0}, // Anim 3
 		{false,0,0}  // Anim 4
 	}
+	},
+	
+	// OBJ_RING
+	{
+	"RING",
+	&BlankFunction, // Init function
+	&BlankFunction, // Loop function
+	false, // Has directions?
+	true, // Has animations?
+	{
+		// ANIM 0 - IDLE
+		{
+		true, // Animation exists
+		4, // Number of frames
+		10 // Animation speed
+		},
+		{false,0,0}, // Anim 1
+		{false,0,0}, // Anim 2
+		{false,0,0}, // Anim 3
+		{false,0,0}  // Anim 4
+	}
 	}
 };
 
@@ -116,6 +137,8 @@ void LoadObjects(scene_t* scene) {
 		
 		objects[i].x = scene->objects[i].x << 3;
 		objects[i].y = scene->objects[i].y << 3;
+		
+		objects[i].enabled = true;
 	}
 }
 

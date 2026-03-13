@@ -11,6 +11,7 @@ typedef enum objecttype_e {
 	OBJ_DUMMY = 0, // Does nothing when placed. Just occupies slot 0
 	OBJ_EARLESS,
 	OBJ_CRAWLA,
+	OBJ_RING,
 	NUMOBJECTS
 } objecttype_t;
 
@@ -47,6 +48,7 @@ typedef struct animdef_s {
 	
 // It's a void pointer because you can't use a pointer to a structure that hasn't been defined in the header yet
 typedef struct object_s {
+	u8 enabled; // If this flag is not set, this object is free to by replaced by something else
 	objecttype_t type;
 	// Position
 	// 1 unit is 1/8th of a pixel

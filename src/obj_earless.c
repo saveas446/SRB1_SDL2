@@ -100,7 +100,7 @@ void EarlessLoop(void* obj) {
 		object->x += 32;
 	
  	if (input.buttons & BT_BUTTON1 && object->flags & OBF_ONGROUND) 
-		object->vy = -60;
+		object->vy = -52;
 	
 	object->y += object->vy;
 	
