@@ -60,11 +60,24 @@ void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame) {
 	char realname[20]; // "Real" path of texture to load
     SRL::Bitmap::TGA *tex;
 	
-	if (animation == ANIM_NULL) {
+	if (animation == ANIM_NULL)
 		snprintf(realname, 20, "%s.TGA", texname);
-	} else {
-		snprintf(realname, 20, "%s_I%dR.TGA", texname, frame);
-	}
+		
+	// This is not the best idea...
+	if (animation == ANIM_0)
+		snprintf(realname, 20, "%s_0%dR.TGA", texname, frame);
+	
+	if (animation == ANIM_1)
+		snprintf(realname, 20, "%s_1%dR.TGA", texname, frame);
+	
+	if (animation == ANIM_2)
+		snprintf(realname, 20, "%s_2%dR.TGA", texname, frame);
+	
+	if (animation == ANIM_3)
+		snprintf(realname, 20, "%s_3%dR.TGA", texname, frame);
+	
+	if (animation == ANIM_4)
+		snprintf(realname, 20, "%s_4%dR.TGA", texname, frame);
 
     // Load TGA from path
     tex = new SRL::Bitmap::TGA(realname);
