@@ -133,8 +133,7 @@ void LoadHUD() {
 }
 
 void SRB1_Main() {
-	
-	scene = &kbz1_1;
+	scene = &coltest;
 	plr_lives = 3;
 	plr_rings = 0;
 	
@@ -148,7 +147,6 @@ void SRB1_Main() {
 // Draw number with the default Clickteam counter graphics
 // Maxes out at 999
 void DrawNumber(u16 number, u16 x, u16 y) {
-	
 	// Ones digit
 	Backend_DrawTexture(gfx_numbers[number % 10], x, y);
 		
@@ -211,16 +209,20 @@ void SRB1_Loop() {
 		}
 
 		Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
-				
-		// Geometry is just visual for now, collision will be done with it later
+		
 		DrawGeo();
 				
 		// Draw objects
 		obj = objects;
 		while (obj->next != NULL) {					
 			if (objtextureloaded[obj->type]) {
+				point_t dimensions = Backend_GetTextureDimensions(objtextures[obj->type][obj->anim][obj->frame]);
+				
+				// Object position converted to screen position - center of sprite
+				point_t drawpos = {(obj->x >> 3) - (dimensions.x >> 1), (obj->y >> 3) - (dimensions.y >> 1)};
+
 				// oh god
-				Backend_DrawObjTexture(objtextures[obj->type][obj->anim][obj->frame], obj->x >> 3, obj->y >> 3);
+				Backend_DrawObjTexture(objtextures[obj->type][obj->anim][obj->frame], drawpos.x, drawpos.y);
 			} else {
 				LogMessage("Texture not loaded for object index %d!\n", obj->type);
 			}

@@ -42,7 +42,13 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 		10, // Animation speed
 		1  // Looping point
 		},
-		{false,0,0,0}, // Anim 1
+		// ANIM 1 - ROLL
+		{
+		true, // Animation exists
+		4, // Number of frames
+		5, // Animation speed
+		1  // Looping point
+		},
 		{false,0,0,0}, // Anim 2
 		{false,0,0,0}, // Anim 3
 		{false,0,0,0}  // Anim 4
@@ -132,9 +138,14 @@ void CreateObject(s16 x, s16 y, s16 type) {
 	if (!objtextureloaded[type]) {
 		objtextureloaded[type] = true; // Mark texture as loaded
 		if (objectinfo[type].hasanims) {
-			// Go through each frame and load it
-			for (u8 j = 0; j < objectinfo[type].anims[0].numframes; j++) {
-				objtextures[type][obj->anim][j] = Backend_LoadObjTexture(objectinfo[type].texturename, ANIM_0, j); // Load texture
+			// Go through each animation and load it, if it exists
+			for (u8 i = 0; i < NUMANIMATIONS - 1; i++) {
+				if (objectinfo[type].anims[0].exists) {
+					// Go through each frame and load it
+					for (u8 j = 0; j < objectinfo[type].anims[i].numframes; j++) {
+						objtextures[type][ANIM_0 + i][j] = Backend_LoadObjTexture(objectinfo[type].texturename, ANIM_0 + i, j); // Load texture
+					}
+				}
 			}
 		} else {
 			objtextures[type][obj->anim][0] = Backend_LoadObjTexture(objectinfo[type].texturename, ANIM_NULL, 0); // Load texture

@@ -79,6 +79,7 @@ typedef struct objectinfo_s {
 	char* texturename; // Name of the texture to be displayed
 	void (*initfunc)(void*); // Run when the object is created
 	void (*loopfunc)(void*); // Run every frame by the object
+	bool hasdirections; // Does this object have directions or just face one way?
 	bool hasanims; // Does this object have animations or use one static sprite?
 	animdef_t anims[5]; // Defines how this object animates (anim 0-4)
 } objectinfo_t;
