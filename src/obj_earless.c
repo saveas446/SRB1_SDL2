@@ -16,10 +16,9 @@ void EarlessCollision(object_t* object) {
 	playdimensions.x <<= 3;
 	playdimensions.y <<= 3;
 
-	// Use center of sprite for collision
-	int playerx = object->x - (playdimensions.x >> 1);
-	int playery = object->y - (playdimensions.y >> 1);
-
+	s16 playerx = object->x - (playdimensions.x >> 1);
+	s16 playery = object->y - (playdimensions.y >> 1);
+	
 	object->flags &= ~OBF_ONGROUND;
 	
 	// Handle geo collision
@@ -29,14 +28,11 @@ void EarlessCollision(object_t* object) {
 			continue;
 
 			point_t geodimensions = Backend_GetTextureDimensions(geotextures[geos[i].type]);
-			
-			
+				
 			// Adjust geo position and scale
 			geox = geos[i].x * 8 * 8;
 			geoy = geos[i].y * 8 * 8;
-			
-			
-				
+		
 			geodimensions.x = (geodimensions.x * geos[i].scalex) << 3;
 			geodimensions.y = (geodimensions.y * geos[i].scaley) << 3;
 			
@@ -49,7 +45,7 @@ void EarlessCollision(object_t* object) {
 					
 					if (!(overlapx < overlapy)) {
 						// Resolve Y-axis
-						if ((playery + (playdimensions.y >> 1)) < (geoy + (geodimensions.y / 2)) && object->vy > 0) {
+						if ((playery + (playdimensions.y / 2)) < (geoy + (geodimensions.y / 2)) && object->vy > 0) {
 							playery -= overlapy;
 							object->flags |= OBF_ONGROUND;
 							object->vy = 0;
@@ -63,8 +59,8 @@ void EarlessCollision(object_t* object) {
 				if (playerx + playdimensions.x > geox && playerx < geox + geodimensions.x &&                            
 					playery + playdimensions.y > geoy && playery < geoy + geodimensions.y) {	
 					
-					overlapx = Backend_Min(playerx + playdimensions.x, geox + geodimensions.x) - Backend_Max(object->x, geox);
-					overlapy = Backend_Min(playery + playdimensions.y, geoy + geodimensions.y) - Backend_Max(object->y, geoy);
+					overlapx = Backend_Min(playerx + playdimensions.x, geox + geodimensions.x) - Backend_Max(playerx, geox);
+					overlapy = Backend_Min(playery + playdimensions.y, geoy + geodimensions.y) - Backend_Max(playery, geoy);
 					
 					
 					if (overlapx < overlapy) {
@@ -89,13 +85,13 @@ void EarlessCollision(object_t* object) {
 				
 	}
 	
-	if (!object->flags & OBF_ONGROUND) {
-		object->vy += 2;
-	}
-
 	// Save back to player position values
 	object->x = playerx + (playdimensions.x >> 1);
 	object->y = playery + (playdimensions.y >> 1);
+
+	if (!object->flags & OBF_ONGROUND) {
+		object->vy += 2;
+	}
 }
 
 void EarlessObjectCollision(object_t* object) {
@@ -141,11 +137,10 @@ void EarlessLoop(void* obj) {
 	
  	if (input.buttons & BT_BUTTON1 && object->flags & OBF_ONGROUND) {
 		object->vy = -52;
-		//object->anim = ANIM_1;
-	}
-	
-	if (!(framecounter & 15)) {
-		LogMessage("%d %d\n", object->x, object->y);
+		object->anim = ANIM_1;
+		object->frame = 0;
+	} else if (object->flags & OBF_ONGROUND && object->anim != ANIM_0) {
+		object->anim = ANIM_0;	// Use standing animation
 	}
 
 	object->y += object->vy;
@@ -155,9 +150,6 @@ void EarlessLoop(void* obj) {
 	
 	// Check for object collision
 	EarlessObjectCollision(object);
-
-	if (object->flags & OBF_ONGROUND) 
-		object->anim = ANIM_0;	// Use standing animation
 
 	return;
 }

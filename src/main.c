@@ -65,11 +65,11 @@ scene_t kbz1_1 = {
 // OBJECTS
 	5, // number of objects in scene
 	{
-	{OBJ_EARLESS, 311, 316, 0, 0},
-	{OBJ_CRAWLA, 146, 271, 0, 0},
-	{OBJ_CRAWLA, 130, 111, 0, 0},
-	{OBJ_CRAWLA, 176, 351, 0, 0},
-	{OBJ_RING, 64, 351, 0, 0}
+	{OBJ_EARLESS, 320, 348, 0, 0},
+	{OBJ_CRAWLA, 146, 288, 0, 0},
+	{OBJ_CRAWLA, 130, 128, 0, 0},
+	{OBJ_CRAWLA, 176, 368, 0, 0},
+	{OBJ_RING, 256, 368, 0, 0}
 	}
 };
 
@@ -133,7 +133,7 @@ void LoadHUD() {
 }
 
 void SRB1_Main() {
-	scene = &coltest;
+	scene = &kbz1_1;
 	plr_lives = 3;
 	plr_rings = 0;
 	
