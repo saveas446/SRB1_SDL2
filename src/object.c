@@ -6,6 +6,7 @@
 #include "obj_earless.h"
 
 #include <stddef.h>
+#include <stdlib.h>
 
 object_t* objects;
 
@@ -114,6 +115,8 @@ void CreateObject(s16 x, s16 y, s16 type) {
 
 	obj->type = type;
 		
+	obj->display = true;
+
 	obj->initfunc = objectinfo[type].initfunc;
 	obj->loopfunc = objectinfo[type].loopfunc;
 		
@@ -188,6 +191,8 @@ void DestroyObject(object_t* obj) {
 	} else {
 		obj->prev->next = NULL;
 	}
+
+	Backend_Free(obj);
 }
 
 void BlankFunction(void* object) {

@@ -216,13 +216,15 @@ void SRB1_Loop() {
 		obj = objects;
 		while (obj->next != NULL) {					
 			if (objtextureloaded[obj->type]) {
-				point_t dimensions = Backend_GetTextureDimensions(objtextures[obj->type][obj->anim][obj->frame]);
-				
-				// Object position converted to screen position - center of sprite
-				point_t drawpos = {(obj->x >> 3) - (dimensions.x >> 1), (obj->y >> 3) - (dimensions.y >> 1)};
+				if (obj->display) {
+					point_t dimensions = Backend_GetTextureDimensions(objtextures[obj->type][obj->anim][obj->frame]);
+					
+					// Object position converted to screen position - center of sprite
+					point_t drawpos = {(obj->x >> 3) - (dimensions.x >> 1), (obj->y >> 3) - (dimensions.y >> 1)};
 
-				// oh god
-				Backend_DrawObjTexture(objtextures[obj->type][obj->anim][obj->frame], drawpos.x, drawpos.y);
+					// oh god
+					Backend_DrawObjTexture(objtextures[obj->type][obj->anim][obj->frame], drawpos.x, drawpos.y);
+				}
 			} else {
 				LogMessage("Texture not loaded for object index %d!\n", obj->type);
 			}

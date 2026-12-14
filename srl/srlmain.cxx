@@ -101,7 +101,7 @@ void* Backend_LoadTexture(char* texname) {
     // Load TGA from path
     tex = new SRL::Bitmap::TGA(realname);
 
-    texindex = static_cast<s32*>(SRL::Memory::HighWorkRam::Malloc(sizeof(s32)));
+    texindex = static_cast<s32*>(SRL::Memory::Malloc(sizeof(s32)), SRL::Memory::HighWorkRam);
     *texindex = SRL::VDP1::TryLoadTexture(tex);
     
     delete tex;
@@ -152,7 +152,11 @@ point_t Backend_GetTextureDimensions(void* texture) {
 }
 
 void* Backend_Malloc(u16 size) {
-	return SRL::Memory::HighWorkRam::Malloc(size);
+	return SRL::Memory::Malloc(size, SRL::Memory::HighWorkRam);
+}
+
+void Backend_Free(void* mem) {
+	SRL::Memory::Free(mem);
 }
 
 void Backend_Update() {

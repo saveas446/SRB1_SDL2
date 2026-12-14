@@ -159,6 +159,10 @@ void* Backend_Malloc(u16 size) {
 	return malloc(size);
 }
 
+void Backend_Free(void* mem) {
+	free(mem);
+}
+
 void Backend_Update() {
     SDL_Event event;
 	const u8* key_states;

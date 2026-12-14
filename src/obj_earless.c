@@ -2,6 +2,7 @@
 
 #include "backend.h"	
 #include "main.h"
+#include "obj_earless.h"
 #include "objectfunc.h"
 
 void EarlessInit(void* obj) {
@@ -95,29 +96,53 @@ void EarlessCollision(object_t* object) {
 }
 
 void EarlessObjectCollision(object_t* object) {
-	
+	object_t* obj3;
+
 	// Get player dimensions
-	point_t playdimensions = Backend_GetTextureDimensions(objtextures[object->type][object->anim][object->frame]);
-	playdimensions.x <<= 3;
-	playdimensions.y <<= 3;
+	point_t plrdm = Backend_GetTextureDimensions(objtextures[object->type][object->anim][object->frame]);
+	plrdm.x <<= 3;
+	plrdm.y <<= 3;
 
 	// Go to end of objects list
 	object_t* obj2 = objects;
 	while (obj2->next != NULL) {
-		switch (obj2->type) {
-			case OBJ_RING:
-				// Get ring dimensions
-				point_t ringdimensions = Backend_GetTextureDimensions(objtextures[obj2->type][obj2->anim][obj2->frame]);	
-				ringdimensions.x <<= 3;
-				ringdimensions.y <<= 3;
+		// Don't bother checking for collision if this is an object of a type we don't care about
+		if (obj2->type != OBJ_RING && obj2->type != OBJ_CRAWLA) {
+			obj2 = obj2->next;
+			continue;
+		}
+		// Get object dimensions
+		point_t objdm = Backend_GetTextureDimensions(objtextures[obj2->type][obj2->anim][obj2->frame]);	
+		objdm.x <<= 3;
+		objdm.y <<= 3;
 
-				// Check for collision
-				if (object->x + playdimensions.x > obj2->x && object->x < obj2->x + ringdimensions.x &&                            
-					object->y + playdimensions.y > obj2->y && object->y < obj2->y + ringdimensions.y) {	
-					DestroyObject(obj2); // Destroy the object
+		// Check for collision
+		if (object->x + plrdm.x > obj2->x && object->x < obj2->x + objdm.x &&                            
+			object->y + plrdm.y > obj2->y && object->y < obj2->y + objdm.y) {	
+			switch (obj2->type) {
+				case OBJ_RING:
+					obj3 = obj2;
+					obj2 = obj2->prev;
+					DestroyObject(obj3); // Destroy the object
 					plr_rings++; // Increment rings counter
-				}
-				break;
+					break;
+				case OBJ_CRAWLA:
+					if (object->anim == ANIM_1) {
+						obj3 = obj2;
+						obj2 = obj2->prev;
+						DestroyObject(obj3); // Destroy the object
+					} else {
+						if (plr_rings == 0 && !object->earless_hit) {
+							DestroyObject(object); // die
+							return;
+						} else if (!object->earless_hit) {
+							// get hit
+							plr_rings = 0;
+							object->earless_hit = true;
+						}
+					}
+					break;
+			}
 		}
 
 		obj2 = obj2->next;
@@ -141,6 +166,22 @@ void EarlessLoop(void* obj) {
 		object->frame = 0;
 	} else if (object->flags & OBF_ONGROUND && object->anim != ANIM_0) {
 		object->anim = ANIM_0;	// Use standing animation
+	}
+
+	if (!(framecounter & 15))
+		LogMessage("%d %d\n", object->x, object->y);
+
+	if (object->earless_hit) {
+		if (framecounter & 4)
+			object->display = true;
+		else
+			object->display = false;
+
+		// Every 5 seconds (because this is how it works in the original)
+		if (!(framecounter % 360)) {
+			object->display = true;
+			object->earless_hit = false;
+		}
 	}
 
 	object->y += object->vy;
