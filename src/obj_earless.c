@@ -1,3 +1,5 @@
+#include <stddef.h>
+
 #include "backend.h"	
 #include "main.h"
 #include "objectfunc.h"
@@ -9,7 +11,7 @@ void EarlessInit(void* obj) {
 void EarlessCollision(object_t* object) {
 	int overlapx, overlapy;
 	int geox, geoy;
-	point_t playdimensions = Backend_GetTextureDimensions(objtextures[object->type][object->animation][object->frame]);
+	point_t playdimensions = Backend_GetTextureDimensions(objtextures[object->type][object->anim][object->frame]);
 	
 	playdimensions.x <<= 3;
 	playdimensions.y <<= 3;
@@ -88,6 +90,36 @@ void EarlessCollision(object_t* object) {
 	}
 }
 
+void EarlessObjectCollision(object_t* object) {
+	
+	// Get player dimensions
+	point_t playdimensions = Backend_GetTextureDimensions(objtextures[object->type][object->anim][object->frame]);
+	playdimensions.x <<= 3;
+	playdimensions.y <<= 3;
+
+	// Go to end of objects list
+	object_t* obj2 = objects;
+	while (obj2->next != NULL) {
+		switch (obj2->type) {
+			case OBJ_RING:
+				// Get ring dimensions
+				point_t ringdimensions = Backend_GetTextureDimensions(objtextures[obj2->type][obj2->anim][obj2->frame]);	
+				ringdimensions.x <<= 3;
+				ringdimensions.y <<= 3;
+
+				// Check for collision
+				if (object->x + playdimensions.x > obj2->x && object->x < obj2->x + ringdimensions.x &&                            
+					object->y + playdimensions.y > obj2->y && object->y < obj2->y + ringdimensions.y) {	
+					DestroyObject(obj2); // Destroy the object
+					plr_rings++; // Increment rings counter
+				}
+				break;
+		}
+
+		obj2 = obj2->next;
+	}
+}
+
 void EarlessLoop(void* obj) {
 	object_t* object;
 	
@@ -104,7 +136,10 @@ void EarlessLoop(void* obj) {
 	
 	object->y += object->vy;
 	
+	// Check for geo collision
 	EarlessCollision(object); 
 	
+	// Check for object collision
+	EarlessObjectCollision(object);
 	return;
 }

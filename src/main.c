@@ -1,7 +1,4 @@
 #include "backend.h"
-#ifndef SATURNRINGLIB
-#include "debug.h"
-#endif
 #include "object.h"
 #include "objectfunc.h"
 #include "main.h"
@@ -28,12 +25,16 @@ bool editmode = false;
 
 u16 framecounter;
 
-void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
-bool objtextureloaded[MAX_OBJECTS];
+void* objtextures[NUMOBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
+bool objtextureloaded[NUMOBJECTS];
 
-void* rings;
-void* numbers[10]; // 0-9 graphics
-void* soniclives;
+// HUD graphics
+void* gfx_rings;
+void* gfx_numbers[10]; // 0-9 graphics
+void* gfx_soniclives;
+
+u16 plr_rings;
+u16 plr_lives;
 
 geometry_t kbz1_1_geo = {
 	14,
@@ -64,10 +65,10 @@ scene_t kbz1_1 = {
 // OBJECTS
 	5, // number of objects in scene
 	{
-	{1, 311, 316, 0, 0},
-	{2, 146, 271, 0, 0},
-	{2, 130, 111, 0, 0},
-	{2, 176, 351, 0, 0},
+	{OBJ_EARLESS, 311, 316, 0, 0},
+	{OBJ_CRAWLA, 146, 271, 0, 0},
+	{OBJ_CRAWLA, 130, 111, 0, 0},
+	{OBJ_CRAWLA, 176, 351, 0, 0},
 	{OBJ_RING, 64, 351, 0, 0}
 	}
 };
@@ -101,7 +102,6 @@ scene_t coltest = {
 	}
 };
 
-
 scene_t* scene; // Currently loaded scene
 
 int main(int argc, char *argv[])
@@ -118,23 +118,25 @@ void LoadScene(scene_t* scene) {
 
 // Load HUD textures
 void LoadHUD() {
-	rings = Backend_LoadTexture("HUD_RNGS");
-	soniclives = Backend_LoadTexture("HUD_SONC");
-	numbers[0] = Backend_LoadTexture("HUD_0");
-	numbers[1] = Backend_LoadTexture("HUD_1");
-	numbers[2] = Backend_LoadTexture("HUD_2");
-	numbers[3] = Backend_LoadTexture("HUD_3");
-	numbers[4] = Backend_LoadTexture("HUD_4");
-	numbers[5] = Backend_LoadTexture("HUD_5");
-	numbers[6] = Backend_LoadTexture("HUD_6");
-	numbers[7] = Backend_LoadTexture("HUD_7");
-	numbers[8] = Backend_LoadTexture("HUD_8");
-	numbers[9] = Backend_LoadTexture("HUD_9");
+	gfx_rings = Backend_LoadTexture("HUD_RNGS");
+	gfx_soniclives = Backend_LoadTexture("HUD_SONC");
+	gfx_numbers[0] = Backend_LoadTexture("HUD_0");
+	gfx_numbers[1] = Backend_LoadTexture("HUD_1");
+	gfx_numbers[2] = Backend_LoadTexture("HUD_2");
+	gfx_numbers[3] = Backend_LoadTexture("HUD_3");
+	gfx_numbers[4] = Backend_LoadTexture("HUD_4");
+	gfx_numbers[5] = Backend_LoadTexture("HUD_5");
+	gfx_numbers[6] = Backend_LoadTexture("HUD_6");
+	gfx_numbers[7] = Backend_LoadTexture("HUD_7");
+	gfx_numbers[8] = Backend_LoadTexture("HUD_8");
+	gfx_numbers[9] = Backend_LoadTexture("HUD_9");
 }
 
 void SRB1_Main() {
 	
 	scene = &kbz1_1;
+	plr_lives = 3;
+	plr_rings = 0;
 	
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
@@ -148,109 +150,85 @@ void SRB1_Main() {
 void DrawNumber(u16 number, u16 x, u16 y) {
 	
 	// Ones digit
-	Backend_DrawTexture(numbers[number % 10], x, y);
+	Backend_DrawTexture(gfx_numbers[number % 10], x, y);
 		
 	// Tens digit
 	if (number > 9) {
-		Backend_DrawTexture(numbers[((number % 100) - number % 10) / 10], x-12, y);
+		Backend_DrawTexture(gfx_numbers[((number % 100) - number % 10) / 10], x-12, y);
 	}
 	
 	// Hundreds digit
 	if (number > 99) {
-		Backend_DrawTexture(numbers[(number % 1000 - (number % 100) - (number % 10)) / 100], x-24, y);
+		Backend_DrawTexture(gfx_numbers[(number % 1000 - (number % 100) - (number % 10)) / 100], x-24, y);
 	}
 }
 
 // Draw HUD
 void DrawHUD() {
-	Backend_DrawTexture(rings, 5, 11);
-	Backend_DrawTexture(soniclives, 0, 435);
-	DrawNumber(0, 67, 5); // Rings counter
-	DrawNumber(3, 76, 453); // Rings counter
+	Backend_DrawTexture(gfx_rings, 5, 11);
+	Backend_DrawTexture(gfx_soniclives, 0, 435);
+	DrawNumber(plr_rings, 67, 5); // Rings counter
+	DrawNumber(plr_lives, 76, 453); // Lives counter
 }
 
 void SRB1_Loop() {
 	objecttype_t objecttype = OBJ_DUMMY;
+	object_t* obj;
 	color_t color;
 	
 	framecounter = 0;
 	
-	while (!quitting) {
-		
-	// I don't care enough to implement this on other platforms. Logically editing should only happen on PC
-	#ifndef SATURNRINGLIB
-		if (input.buttons & BT_DEBUG) { 
-			editmode = true;
-			LogMessage("Enabled edit mode!\n");
-				
-			// Reset object X and Y positions
-			for (int i = 0; i < scene->numobjects; i++) {
-				objects[i].x = scene->objects[i].x << 3;
-				objects[i].y = scene->objects[i].y << 3;
+	while (!quitting) {		
+		// Run game logic
+		obj = objects;
+		while (obj->next != NULL) {						
+			// Make sure it's not NULL
+			if (obj->loopfunc != NULL) {
+				// Run the object's loop function
+				obj->loopfunc(obj);
+			} else {
+				LogMessage("Object's loop function is NULL!\n");
 			}
-		}
-	
-		EditMode();
-	#endif
-		
-			// Only run game logic if not in edit mode
-			if (!editmode) {
-				// Run game logic
-				for (int i = 0; i < numobjects; i++) {
-					
-					if (!objects[i].enabled)
-						continue;
-					
-					// Make sure it's not NULL
-					if (objects[i].loopfunc != NULL) {
-						// Run the object's loop function
-						objects[i].loopfunc(&objects[i]);
-					} else {
-						LogMessage("Object %d's loop function is NULL!\n", i);
-					}
-					
-					// Animation updates
-					objecttype = objects[i].type;
-					
-					// If object has animations, update animation state
-					if (objectinfo[objecttype].hasanimations) {
-						if (!objects[i].animtimer) {
-							objects[i].frame++;
-							objects[i].frame %= objectinfo[objecttype].animations[objects[i].animation-1].numframes; // Make sure to only use frames that exist
-							objects[i].animtimer = objectinfo[objecttype].animations[objects[i].animation-1].animspeed;
-						} else {
-							objects[i].animtimer--;
-						}
-					}
-				}
-			}
-			
-			Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
-			
-			// Geometry is just visual for now, collision will be done with it later
-			DrawGeo();
-			
-			// Draw objects
-			for (int i = 0; i < numobjects; i++) {
-				
-				if (!objects[i].enabled)
-					continue;
-					
-				if (objtextureloaded[objects[i].type]) {
-					// oh god
-					
-#ifndef SATURNRINGLIB
-					// Flash if selected and changing objects in edit mode
-					if (!editmode || !(currentmode == OBJECT_MODE && selection == i && enableblinking && !(framecounter & 16)))
-#endif
-						Backend_DrawObjTexture(objtextures[objects[i].type][objects[i].animation][objects[i].frame], objects[i].x >> 3, objects[i].y >> 3);
+										
+			// If object has animations, update animation state
+			if (objectinfo[obj->type].hasanims) {
+
+				//LogMessage("Object frame: %d\n", obj->frame);
+				if (!obj->animtimer) {
+					obj->frame++;
+
+					// Loop back to loop point if over the amount of frames in this animation
+					if (obj->frame >= objectinfo[obj->type].anims[obj->anim-1].numframes)
+						obj->frame = objectinfo[obj->type].anims[obj->anim-1].looppoint;
+
+					obj->animtimer = objectinfo[obj->type].anims[obj->anim-1].animspeed;
 				} else {
-					LogMessage("Texture not loaded for object index %d!\n", objects[i].type);
+					obj->animtimer--;
 				}
 			}
+
+			obj = obj->next;
+		}
+
+		Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
+				
+		// Geometry is just visual for now, collision will be done with it later
+		DrawGeo();
+				
+		// Draw objects
+		obj = objects;
+		while (obj->next != NULL) {					
+			if (objtextureloaded[obj->type]) {
+				// oh god
+				Backend_DrawObjTexture(objtextures[obj->type][obj->anim][obj->frame], obj->x >> 3, obj->y >> 3);
+			} else {
+				LogMessage("Texture not loaded for object index %d!\n", obj->type);
+			}
+			obj = obj->next;	
+		}
 			
-			DrawHUD();
-			
+		DrawHUD();
+				
 		Backend_Update();
 		framecounter++;
 	}

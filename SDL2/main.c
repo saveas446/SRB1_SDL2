@@ -69,29 +69,29 @@ void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2) {
     SDL_RenderClear(renderer);
 }
 
-void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame) {
+void* Backend_LoadObjTexture(char* texname, u8 anim, u8 frame) {
 	SDL_Surface* srf;
 	SDL_Texture* tex;
 	char realname[20] = ""; // "Real" path of texture to load
 	
 	
-	if (animation == ANIM_NULL)
+	if (anim == ANIM_NULL)
 		sprintf(realname, "img/%s.bmp", texname);
 	
 	// This is not the best idea...
-	if (animation == ANIM_0)
+	if (anim == ANIM_0)
 		sprintf(realname, "img/%s_0%dR.bmp", texname, frame);
 	
-	if (animation == ANIM_1)
+	if (anim == ANIM_1)
 		sprintf(realname, "img/%s_1%dR.bmp", texname, frame);
 	
-	if (animation == ANIM_2)
+	if (anim == ANIM_2)
 		sprintf(realname, "img/%s_2%dR.bmp", texname, frame);
 	
-	if (animation == ANIM_3)
+	if (anim == ANIM_3)
 		sprintf(realname, "img/%s_3%dR.bmp", texname, frame);
 	
-	if (animation == ANIM_4)
+	if (anim == ANIM_4)
 		sprintf(realname, "img/%s_4%dR.bmp", texname, frame);
 	
 	LogMessage("Loading object texture %s!\n", realname);
@@ -153,6 +153,10 @@ point_t Backend_GetTextureDimensions(void* texture) {
 	// Get texture width and height
 	SDL_QueryTexture(tex, NULL, NULL, &dimensions.x, &dimensions.y);	
 	return dimensions;
+}
+
+void* Backend_Malloc(u16 size) {
+	return malloc(size);
 }
 
 void Backend_Update() {

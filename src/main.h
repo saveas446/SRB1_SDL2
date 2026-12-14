@@ -65,9 +65,12 @@ extern bool quitting;
 extern bool editmode;
 extern u16 framecounter;
 
+extern u16 plr_rings;
+extern u16 plr_lives;
+
 extern void LogMessage(char *msg, ...);
 
-extern void* objtextures[MAX_OBJECTS][NUMANIMATIONS][MAX_FRAMES];
-extern bool objtextureloaded[MAX_OBJECTS];
+extern void* objtextures[NUMOBJECTS][NUMANIMATIONS][MAX_FRAMES];
+extern bool objtextureloaded[NUMOBJECTS];
 
 #endif

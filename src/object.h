@@ -1,9 +1,6 @@
 #ifndef OBJECT_H
 #define OBJECT_H
 
-// I don't think we will need more than 50 objects... I hope?
-#define MAX_OBJECTS 50
-
 // This should be enough for now
 #define MAX_FRAMES 8
 
@@ -44,11 +41,14 @@ typedef struct animdef_s {
 	bool exists;
 	u8 numframes;
 	u8 animspeed;
+	u8 looppoint;
 } animdef_t;
 	
 // It's a void pointer because you can't use a pointer to a structure that hasn't been defined in the header yet
 typedef struct object_s {
-	u8 enabled; // If this flag is not set, this object is free to by replaced by something else
+	struct object_s* prev;
+	struct object_s* next;
+
 	objecttype_t type;
 	// Position
 	// 1 unit is 1/8th of a pixel
@@ -61,7 +61,7 @@ typedef struct object_s {
 	void (*initfunc)(void*); // Run when the object is created
 	void (*loopfunc)(void*); // Run every frame by the object
 	direction_t direction; // Object direction
-	animation_t animation; // Object animation
+	animation_t anim; // Object animation
 	u8 frame; // Current animation frame
 	u8 animtimer; // Amount of frames left before the frame changes
 } object_t;
@@ -79,9 +79,8 @@ typedef struct objectinfo_s {
 	char* texturename; // Name of the texture to be displayed
 	void (*initfunc)(void*); // Run when the object is created
 	void (*loopfunc)(void*); // Run every frame by the object
-	bool hasdirections; // Does this object have directions or just face one way?
-	bool hasanimations; // Does this object have animations or use one static sprite?
-	animdef_t animations[5]; // Defines how this object animates (anim 0-4)
+	bool hasanims; // Does this object have animations or use one static sprite?
+	animdef_t anims[5]; // Defines how this object animates (anim 0-4)
 } objectinfo_t;
 
 extern u8 numobjects;

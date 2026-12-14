@@ -5,10 +5,11 @@
 #include "types.h"
 
 extern objectinfo_t objectinfo[NUMOBJECTS];
-extern object_t objects[MAX_OBJECTS];
-extern u8 numobjects;
+extern object_t* objects;
 
 extern void LoadObjects(scene_t* scene);
+extern void CreateObject(s16 x, s16 y, s16 type);
+extern void DestroyObject(object_t* obj);
 extern void BlankFunction(void* object);
 
 #endif

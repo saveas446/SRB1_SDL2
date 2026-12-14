@@ -1,7 +1,4 @@
 #include "backend.h"
-#ifndef SATURNRINGLIB
-#include "debug.h"
-#endif
 #include "geo.h"
 
 void* geotextures[NUM_GROUNDTYPES]; // Textures are marked as void pointers
@@ -44,20 +41,13 @@ void DrawGeo() {
 		x = geos[i].x * 8;
 		y = geos[i].y * 8;
 			
-#ifndef SATURNRINGLIB
-		// Flash if selected and changing objects in edit mode
-		if (!editmode || !(currentmode == GEO_MODE && selection == i && enableblinking && !(framecounter & 16))) {
-#endif
-			dimensions = Backend_GetTextureDimensions(geotextures[recttype]);
+		dimensions = Backend_GetTextureDimensions(geotextures[recttype]);
 				
-			// Draw as many times as we need to for scalex and scaley
-			for (int k = 0; k < geos[i].scaley; k++) {
-				for (int j = 0; j < geos[i].scalex; j++) {
-					Backend_DrawGeoTexture(geotextures[recttype], x + (j*dimensions.x), y + (k*dimensions.y));
-				}
+		// Draw as many times as we need to for scalex and scaley
+		for (int k = 0; k < geos[i].scaley; k++) {
+			for (int j = 0; j < geos[i].scalex; j++) {
+				Backend_DrawGeoTexture(geotextures[recttype], x + (j*dimensions.x), y + (k*dimensions.y));
 			}
-#ifndef SATURNRINGLIB
 		}
-#endif
 	}
 }

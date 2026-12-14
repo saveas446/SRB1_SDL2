@@ -54,29 +54,29 @@ void Backend_RenderBackground(bgtype_t bgtype, color_t color1, color_t color2) {
     }
 }
 
-void* Backend_LoadObjTexture(char* texname, u8 animation, u8 frame) {
+void* Backend_LoadObjTexture(char* texname, u8 anim, u8 frame) {
     // In SRL civilization, the void pointers point to texture indices
     s32* texindex; 
 	char realname[20]; // "Real" path of texture to load
     SRL::Bitmap::TGA *tex;
 	
-	if (animation == ANIM_NULL)
+	if (anim == ANIM_NULL)
 		snprintf(realname, 20, "%s.TGA", texname);
 		
 	// This is not the best idea...
-	if (animation == ANIM_0)
+	if (anim == ANIM_0)
 		snprintf(realname, 20, "%s_0%dR.TGA", texname, frame);
 	
-	if (animation == ANIM_1)
+	if (anim == ANIM_1)
 		snprintf(realname, 20, "%s_1%dR.TGA", texname, frame);
 	
-	if (animation == ANIM_2)
+	if (anim == ANIM_2)
 		snprintf(realname, 20, "%s_2%dR.TGA", texname, frame);
 	
-	if (animation == ANIM_3)
+	if (anim == ANIM_3)
 		snprintf(realname, 20, "%s_3%dR.TGA", texname, frame);
 	
-	if (animation == ANIM_4)
+	if (anim == ANIM_4)
 		snprintf(realname, 20, "%s_4%dR.TGA", texname, frame);
 
     // Load TGA from path
@@ -149,6 +149,10 @@ point_t Backend_GetTextureDimensions(void* texture) {
 	//SRL::Debug::Print(1,1, dimensionstr);
 	
     return dimensions;
+}
+
+void* Backend_Malloc(u16 size) {
+	return SRL::Memory::HighWorkRam::Malloc(size);
 }
 
 void Backend_Update() {

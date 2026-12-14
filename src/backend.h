@@ -17,6 +17,7 @@ EXTERNC void Backend_LogString(char* str);
 
 EXTERNC u16 Backend_Min(u16 num1, u16 num2);
 EXTERNC u16 Backend_Max(u16 num1, u16 num2);
+EXTERNC void* Backend_Malloc(u16 size);
 
 // Load texture from file
 EXTERNC void* Backend_LoadTexture(char* texname);

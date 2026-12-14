@@ -7,8 +7,7 @@
 
 #include <stddef.h>
 
-object_t objects[MAX_OBJECTS]; // All currently loaded objects
-u8 numobjects = 0; // None loaded on startup
+object_t* objects;
 
 // For now every object just has one texture, later we'll add more
 objectinfo_t objectinfo[NUMOBJECTS] = {
@@ -20,11 +19,11 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	false, // Has directions?
 	false, // Has animations?
 	{
-		{false,0,0}, // Anim 0
-		{false,0,0}, // Anim 1
-		{false,0,0}, // Anim 2
-		{false,0,0}, // Anim 3
-		{false,0,0}  // Anim 4
+		{false,0,0,0}, // Anim 0
+		{false,0,0,0}, // Anim 1
+		{false,0,0,0}, // Anim 2
+		{false,0,0,0}, // Anim 3
+		{false,0,0,0}  // Anim 4
 	}
 	},
 	
@@ -40,12 +39,13 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 		{
 		true, // Animation exists
 		6, // Number of frames
-		10 // Animation speed
+		10, // Animation speed
+		1  // Looping point
 		},
-		{false,0,0}, // Anim 1
-		{false,0,0}, // Anim 2
-		{false,0,0}, // Anim 3
-		{false,0,0}  // Anim 4
+		{false,0,0,0}, // Anim 1
+		{false,0,0,0}, // Anim 2
+		{false,0,0,0}, // Anim 3
+		{false,0,0,0}  // Anim 4
 	}
 	},
 	
@@ -54,14 +54,20 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	"CRW",
 	&BlankFunction, // Init function
 	&BlankFunction, // Loop function
-	false, // Has directions?
-	false, // Has animations?
+	true, // Has directions?
+	true, // Has animations?
 	{
-		{false,0,0}, // Anim 0
-		{false,0,0}, // Anim 1
-		{false,0,0}, // Anim 2
-		{false,0,0}, // Anim 3
-		{false,0,0}  // Anim 4
+		// ANIM 0 - WALK
+		{
+		true, // Animation exists
+		3, // Number of frames
+		10, // Animation speed
+		0  // Looping point
+		},
+		{false,0,0,0}, // Anim 1
+		{false,0,0,0}, // Anim 2
+		{false,0,0,0}, // Anim 3
+		{false,0,0,0}  // Anim 4
 	}
 	},
 	
@@ -77,68 +83,99 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 		{
 		true, // Animation exists
 		4, // Number of frames
-		10 // Animation speed
+		10, // Animation speed
+		0	// Looping point
 		},
-		{false,0,0}, // Anim 1
-		{false,0,0}, // Anim 2
-		{false,0,0}, // Anim 3
-		{false,0,0}  // Anim 4
+		{false,0,0,0}, // Anim 1
+		{false,0,0,0}, // Anim 2
+		{false,0,0,0}, // Anim 3
+		{false,0,0,0}  // Anim 4
 	}
 	}
 };
 
 void LoadObjects(scene_t* scene) {
-	objecttype_t objecttype;
-	for (int i = 0; i < scene->numobjects; i++) {
-		numobjects = scene->numobjects;
-		objecttype = scene->objects[i].type;
-		objects[i].type = objecttype;
+	for (int i = 0; i < scene->numobjects+1; i++) {
+		CreateObject(scene->objects[i].x, scene->objects[i].y, scene->objects[i].type);
+	}
+}
+
+// Load object in from scene
+void CreateObject(s16 x, s16 y, s16 type) {
+	object_t* obj;
+
+	obj = Backend_Malloc(sizeof(object_t));
+
+	obj->type = type;
 		
-		objects[i].initfunc = objectinfo[objecttype].initfunc;
-		objects[i].loopfunc = objectinfo[objecttype].loopfunc;
+	obj->initfunc = objectinfo[type].initfunc;
+	obj->loopfunc = objectinfo[type].loopfunc;
 		
-		// Set direction
-		if (objectinfo[objecttype].hasdirections) {
-			objects[i].direction = DIR_RIGHT;
-		} else {
-			objects[i].direction = DIR_NULL;
-		}
+	// Set direction
+	if (objectinfo[type].hasdirections) {
+		obj->direction = DIR_RIGHT;
+	} else {
+		obj->direction = DIR_NULL;
+	}
 		
-		// Set animation
-		if (objectinfo[objecttype].hasanimations) {
-			objects[i].animation = ANIM_0;
-		} else {
-			objects[i].animation = ANIM_NULL;
-		}
+	// Set animation
+	if (objectinfo[type].hasanims) {
+		obj->anim = ANIM_0;
+	} else {
+		obj->anim = ANIM_NULL;
+	}
 		
-		objects[i].frame = 0;
-		objects[i].animtimer = objectinfo[objecttype].animations[0].animspeed;
+	obj->frame = 0;
+	obj->animtimer = objectinfo[type].anims[0].animspeed;
 		
-		// If texture is not already loaded, load it
-		if (!objtextureloaded[objecttype]) {
-			objtextureloaded[objecttype] = true; // Mark texture as loaded
-			if (objectinfo[objecttype].hasanimations) {
-				// Go through each frame and load it
-				for (u8 j = 0; j < objectinfo[objecttype].animations[0].numframes; j++) {
-					objtextures[objecttype][objects[i].animation][j] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_0, j); // Load texture
-				}
-			} else {
-				objtextures[objecttype][objects[i].animation][0] = Backend_LoadObjTexture(objectinfo[objecttype].texturename, ANIM_NULL, 0); // Load texture
+	// If texture is not already loaded, load it
+	if (!objtextureloaded[type]) {
+		objtextureloaded[type] = true; // Mark texture as loaded
+		if (objectinfo[type].hasanims) {
+			// Go through each frame and load it
+			for (u8 j = 0; j < objectinfo[type].anims[0].numframes; j++) {
+				objtextures[type][obj->anim][j] = Backend_LoadObjTexture(objectinfo[type].texturename, ANIM_0, j); // Load texture
 			}
-		}
-		
-		// Just make sure we're not executing a NULL pointer
-		if (objects[i].initfunc != NULL) {
-			// Run the object's init function
-			objects[i].initfunc(&objects[i]);
 		} else {
-			LogMessage("Object %d's init function is NULL!\n", i);
+			objtextures[type][obj->anim][0] = Backend_LoadObjTexture(objectinfo[type].texturename, ANIM_NULL, 0); // Load texture
 		}
+	}
 		
-		objects[i].x = scene->objects[i].x << 3;
-		objects[i].y = scene->objects[i].y << 3;
+	// Just make sure we're not executing a NULL pointer
+	if (obj->initfunc != NULL) {
+		// Run the object's init function
+		obj->initfunc(obj);
+	} else {
+		LogMessage("Object's init function is NULL!\n");
+	}
 		
-		objects[i].enabled = true;
+	obj->x = x << 3;
+	obj->y = y << 3;
+		
+	if (objects == NULL) {
+		obj->prev = NULL;
+		obj->next = NULL;
+		objects = obj;
+	} else {
+		// Go to end of objects list
+		object_t* obj2 = objects;
+		while (obj2->next != NULL) {
+			obj2 = obj2->next;
+		}
+
+		// Append new object to the list
+		obj2->next = obj;
+		obj->prev = obj2;
+		obj->next = NULL;
+	}
+}
+
+void DestroyObject(object_t* obj) {
+	if (obj->next) {
+		obj->next->prev = obj->prev;
+		obj->prev->next = obj->next;
+	} else {
+		obj->prev->next = NULL;
 	}
 }
 
