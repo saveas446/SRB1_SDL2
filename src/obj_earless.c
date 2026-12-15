@@ -90,9 +90,7 @@ void EarlessCollision(object_t* object) {
 	object->x = playerx + (playdimensions.x >> 1);
 	object->y = playery + (playdimensions.y >> 1);
 
-	if (!object->flags & OBF_ONGROUND) {
-		object->vy += 2;
-	}
+	object->vy += 2;
 }
 
 void EarlessObjectCollision(object_t* object) {
@@ -168,9 +166,6 @@ void EarlessLoop(void* obj) {
 		object->anim = ANIM_0;	// Use standing animation
 	}
 
-	if (!(framecounter & 15))
-		LogMessage("%d %d\n", object->x, object->y);
-
 	if (object->earless_hit) {
 		if (framecounter & 4)
 			object->display = true;
@@ -184,6 +179,7 @@ void EarlessLoop(void* obj) {
 		}
 	}
 
+	// Apply vertical force
 	object->y += object->vy;
 	
 	// Check for geo collision

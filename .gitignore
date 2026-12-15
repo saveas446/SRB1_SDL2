@@ -121,3 +121,6 @@ build.ninja
 /out/
 cd/data/0.bin
 bin/out.c
+
+*_autogen/
+.qt/
