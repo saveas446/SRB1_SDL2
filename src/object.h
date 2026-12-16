@@ -71,8 +71,8 @@ typedef struct object_s {
 
 typedef struct mapobject_s {
 	objecttype_t type;
-	u16 x;
-	u16 y;
+	s16 x;
+	s16 y;
 	// This will be used for level editing later, unused for now
 	u8 param1;
 	u8 param2;
