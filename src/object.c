@@ -185,12 +185,14 @@ void CreateObject(s16 x, s16 y, s16 type) {
 }
 
 void DestroyObject(object_t* obj) {
-	if (obj->next) {
-		obj->next->prev = obj->prev;
-		obj->prev->next = obj->next;
-	} else {
-		obj->prev->next = NULL;
-	}
+    if (obj->prev)
+        obj->prev->next = obj->next;
+    else
+        objects = obj->next; // Remove the first object
+
+    // Connect the next object to the previous object
+    if (obj->next)
+        obj->next->prev = obj->prev;
 
 	Backend_Free(obj);
 }

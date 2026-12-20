@@ -172,6 +172,7 @@ void DrawHUD() {
 void SRB1_Loop() {
 	objecttype_t objecttype = OBJ_DUMMY;
 	object_t* obj;
+	object_t* next;
 	color_t color;
 	
 	framecounter = 0;
@@ -179,15 +180,8 @@ void SRB1_Loop() {
 	while (!quitting) {		
 		// Run game logic
 		obj = objects;
-		while (obj->next != NULL) {						
-			// Make sure it's not NULL
-			if (obj->loopfunc != NULL) {
-				// Run the object's loop function
-				obj->loopfunc(obj);
-			} else {
-				LogMessage("Object's loop function is NULL!\n");
-			}
-										
+		while (obj->next != NULL) {
+			next = obj->next;														
 			// If object has animations, update animation state
 			if (objectinfo[obj->type].hasanims) {
 
@@ -205,7 +199,16 @@ void SRB1_Loop() {
 				}
 			}
 
-			obj = obj->next;
+			// Make sure it's not NULL
+			if (obj->loopfunc != NULL) {
+				// Run the object's loop function
+				obj->loopfunc(obj);
+			} else {
+				LogMessage("Object's loop function is NULL!\n");
+			}
+
+			// Iterate
+			obj = next;
 		}
 
 		Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
@@ -214,7 +217,8 @@ void SRB1_Loop() {
 				
 		// Draw objects
 		obj = objects;
-		while (obj->next != NULL) {					
+		while (obj->next != NULL) {			
+			next = obj->next;		
 			if (objtextureloaded[obj->type]) {
 				if (obj->display) {
 					point_t dimensions = Backend_GetTextureDimensions(objtextures[obj->type][obj->anim][obj->frame]);
@@ -228,7 +232,9 @@ void SRB1_Loop() {
 			} else {
 				LogMessage("Texture not loaded for object index %d!\n", obj->type);
 			}
-			obj = obj->next;	
+
+			// Iterate
+			obj = next;	
 		}
 			
 		DrawHUD();
