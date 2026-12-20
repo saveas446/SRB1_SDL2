@@ -1,25 +1,23 @@
-#include <QApplication>
-#include <QGraphicsView>
-#include <QGraphicsScene>
-#include <QGraphicsPixmapItem>
-#include <QMouseEvent>
-#include <QPixmap>
-#include <QDebug>
+#include "editor.h"
 
-#include <stdio.h>
-#include <vector>
-
-class SceneObject : public QGraphicsPixmapItem
-{
+class SceneObject : public QGraphicsPixmapItem {
 public:
     int objectid;
+
+    SceneObject(int parm1) : QGraphicsPixmapItem() {
+        objectid = parm1;
+    }
 };
 
-class SceneGeo : public QGraphicsPixmapItem
-{
+class SceneGeo : public QGraphicsPixmapItem {
 public:
     int geoid;
-    int coltype;
+    coltype_t coltype;
+
+    SceneGeo(int parm1, coltype_t parm2) : QGraphicsPixmapItem() {
+        geoid = parm1;
+        coltype = parm2;
+    }
 };
 
 class SceneEdit : public QGraphicsView {
@@ -42,6 +40,11 @@ public:
             // Load the image to be placed
             geoimage[i].load(namebuffer);
         }
+
+        QColor bgcolor(0, 255, 255);
+        background = new QBrush(bgcolor);
+
+        scene->setBackgroundBrush(*background);
     }
 
     std::vector<SceneObject*> objects;
@@ -62,15 +65,16 @@ protected:
             // Convert mouse position to scene coordinates
             QPointF pos = mapToScene(event->position().toPoint());
 
+            
             switch (mode) {
                 case MODE_OBJECT:
                     {
                     // Place object
-                    SceneObject* obj = (SceneObject*)scene->addPixmap(objimage[selectedobject]);
-                    obj->objectid = selectedobject;
-
+                    SceneObject* obj = new SceneObject(selectedobject);
+                    obj->setPixmap(objimage[selectedobject]);
                     // Position object at cursor
                     obj->setPos(pos);
+                    scene->addItem(obj);
 
                     // Store the object
                     objects.push_back(obj);
@@ -79,11 +83,11 @@ protected:
                 case MODE_GEO:
                     {
                     // Place geo
-                    SceneGeo* geo = (SceneGeo*)scene->addPixmap(geoimage[selectedgeo]);
-                    geo->geoid = selectedgeo;
-
+                    SceneGeo* geo = new SceneGeo(selectedgeo, COL_SOLID);
+                    geo->setPixmap(geoimage[selectedgeo]);
                     // Position geo at cursor
                     geo->setPos(pos);
+                    scene->addItem(geo);
 
                     // Store the geo
                     geos.push_back(geo);
@@ -132,6 +136,7 @@ protected:
 
 private:
     QGraphicsScene *scene;
+    QBrush* background;
 
     const static int num_objecttypes = 4;
     char* objnames[num_objecttypes] = {
@@ -154,13 +159,56 @@ private:
     char namebuffer[30];
 };
 
+
+class MainWindow : public QMainWindow {
+public:
+    void createActions() {
+        // Exit
+        exitAction = new QAction(tr("E&xit"), this);
+        exitAction->setShortcuts(QKeySequence::Quit);
+        exitAction->setStatusTip(tr("Quit the editor"));
+        connect(exitAction, &QAction::triggered, this, &QWidget::close);
+
+        // Save
+        saveAction = new QAction(tr("&Save"), this);
+        saveAction->setShortcuts(QKeySequence::Save);
+        saveAction->setStatusTip(tr("Quit the editor"));
+        connect(saveAction, &QAction::triggered, this, &MainWindow::saveFile);
+    }
+
+    void saveFile() {
+        QString selectedFilter;
+        QString fileName = QFileDialog::getSaveFileName(this,
+                                    tr("Save"),
+                                    "",
+                                    tr("All Files (*);;Scene Files (*.scn)"));
+    }
+
+    MainWindow() : QMainWindow() {
+        createActions();
+
+        fileMenu = menuBar()->addMenu(tr("&File"));
+        fileMenu->addAction(exitAction);
+        fileMenu->addAction(saveAction);
+    }
+private:
+    QMenu* fileMenu;
+    QAction* exitAction;
+    QAction* saveAction;
+};
+
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
-    SceneEdit editor;
-    editor.setWindowTitle("SceneEdit");
-    editor.resize(640, 480);
-    editor.show();
+    SceneEdit scene;
+    scene.resize(640, 480);
+
+    MainWindow* window = new MainWindow();
+    window->setCentralWidget(&scene);
+    window->setWindowTitle("SceneEdit");
+    window->resize(640, 480);
+    scene.show();
+    window->show();
 
     return app.exec();
 }
