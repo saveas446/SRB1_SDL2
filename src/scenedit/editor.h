@@ -10,6 +10,7 @@
 #include <QDebug>
 #include <QtWidgets>
 
+#include <algorithm>
 #include <stdio.h>
 #include <vector>
 
