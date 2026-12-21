@@ -1,4 +1,6 @@
+#include "../types.h"
 #include "editor.h"
+#include "ui_geoedit.h"
 
 class SceneObject : public QGraphicsPixmapItem {
 public:
@@ -44,6 +46,29 @@ public:
         setFlag(QGraphicsItem::ItemSendsGeometryChanges);
     }
 
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override {
+        if (event->button() == Qt::RightButton) {
+            QDialog* dialog = new QDialog();
+            Ui::GeoEdit ui;
+            ui.setupUi(dialog);
+            QStringList options = {"Non-solid", "Semi-solid", "Solid"};
+            ui.coltype->addItems(options);
+            if(dialog->exec() == QDialog::Accepted) {
+                QString selected = ui.coltype->currentText();
+                if (selected == "Non-solid") {
+                    coltype = COL_NONSOLID;
+                }         
+                if (selected == "Semi-solid") {
+                    coltype = COL_ONEWAY;
+                }   
+                if (selected == "Solid") {
+                    coltype = COL_SOLID;
+                }   
+            }
+        }
+        QGraphicsPixmapItem::mousePressEvent(event);
+    }
+
     // This function exists to snap geos to the grid
     QVariant itemChange(GraphicsItemChange change, const QVariant &value) {
         if (change == ItemPositionChange) {
@@ -73,6 +98,8 @@ public:
 
         setSceneRect(0, 0, 640, 480);
 
+        scene->setSceneRect(0, 0, 640, 480);
+
         // Load object data
         for (int i = 0; i < num_objecttypes; i++) {
             sprintf(namebuffer, "img/%s.bmp", objnames[i]);
@@ -86,7 +113,11 @@ public:
             geoimage[i].load(namebuffer);
         }
 
-        QColor bgcolor(0, 255, 255);
+        bg_red = 0;
+        bg_green = 255;
+        bg_blue = 255;
+
+        QColor bgcolor(bg_red, bg_green, bg_blue);
         background = new QBrush(bgcolor);
 
         scene->setBackgroundBrush(*background);
@@ -97,6 +128,10 @@ public:
 
     int selectedobject = 1;
     int selectedgeo = 0;
+
+    u8 bg_red;
+    u8 bg_green;
+    u8 bg_blue;
     
     enum {
         MODE_OBJECT,
@@ -291,7 +326,7 @@ private:
     char namebuffer[30];
 };
 
-
+SceneEdit* loadedscene;
 class MainWindow : public QMainWindow {
 public:
     void createActions() {
@@ -314,6 +349,75 @@ public:
                                     tr("Save"),
                                     "",
                                     tr("All Files (*);;Scene Files (*.scn)"));
+
+        // Convert to char array so we can use the C file functions
+        QByteArray ba = fileName.toLatin1();
+        char *c_str2 = ba.data();
+
+        FILE* file = fopen(c_str2, "wb");
+        
+        // Write header
+        char header[4] = "SCN";
+        fwrite(&header, sizeof(char) * 4, 1, file);
+
+        // Only BG_SOLIDCOLOR for now
+        u8 u8_buffer = BG_SOLIDCOLOR;
+        fwrite(&u8_buffer, sizeof(u8), 1, file);
+
+        // Write color1 (used as background color for solid color backgrounds)
+        fwrite(&loadedscene->bg_red, sizeof(u8), 1, file);  
+        fwrite(&loadedscene->bg_green, sizeof(u8), 1, file);  
+        fwrite(&loadedscene->bg_blue, sizeof(u8), 1, file);  
+
+        u8_buffer = 0;
+        // Write color2 (unused right now, so all zeros)
+        fwrite(&u8_buffer, sizeof(u8), 1, file);  
+        fwrite(&u8_buffer, sizeof(u8), 1, file);  
+        fwrite(&u8_buffer, sizeof(u8), 1, file);  
+
+        // Get number of geos in current scene
+        u16 u16_buffer = loadedscene->geos.size();
+        fwrite(&u16_buffer, sizeof(u16), 1, file);
+        
+        // Write geo data
+        for (auto geo: loadedscene->geos) {
+            u8_buffer = geo->geoid;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            u8_buffer = (qRound(geo->x())) >> 3;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            u8_buffer = (qRound(geo->y())) >> 3;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            u8_buffer = geo->scalex;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            u8_buffer = geo->scaley;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            u8_buffer = geo->coltype;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+        }
+
+        // Get number of objects in current scene
+        u16_buffer = loadedscene->objects.size();
+        fwrite(&u16_buffer, sizeof(u16), 1, file);
+        
+        // Object positions use s16 for coordinates, so we need a new buffer
+        s16 s16_buffer;
+
+        // Write object data
+        for (auto obj: loadedscene->objects) {
+            u8_buffer = obj->objectid;
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            s16_buffer = qRound(obj->x());
+            fwrite(&s16_buffer, sizeof(s16), 1, file);
+            s16_buffer = qRound(obj->y());
+            fwrite(&s16_buffer, sizeof(s16), 1, file);
+            
+            u8_buffer = 0;
+            // Write 0 to unused parameters
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+            fwrite(&u8_buffer, sizeof(u8), 1, file);
+        }
+
+        fclose(file);
     }
 
     MainWindow() : QMainWindow() {
@@ -333,6 +437,7 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
     SceneEdit scene;
+    loadedscene = &scene;
     scene.resize(640, 480);
 
     MainWindow* window = new MainWindow();

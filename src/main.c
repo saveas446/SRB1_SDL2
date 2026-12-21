@@ -21,12 +21,14 @@ void SRB1_Loop();
 input_t input;
 bool quitting = false;
 
-bool editmode = false;
-
 u16 framecounter;
 
 void* objtextures[NUMOBJECTS][NUMANIMATIONS][MAX_FRAMES]; // Textures are marked as void pointers, what format they are in is irrelevant except if you're the backend
 bool objtextureloaded[NUMOBJECTS];
+
+bgtype_t bg;
+color_t color1;
+color_t color2;
 
 // HUD graphics
 void* gfx_rings;
@@ -114,6 +116,9 @@ int main(int argc, char *argv[])
 void LoadScene(scene_t* scene) {
 	LoadGeo(scene->geo);
 	LoadObjects(scene);
+	bg = scene->bg;
+	color1 = scene->color1;
+	color2 = scene->color2;
 }
 
 // Load HUD textures
@@ -211,7 +216,7 @@ void SRB1_Loop() {
 			obj = next;
 		}
 
-		Backend_RenderBackground(scene->bg, scene->color1, scene->color2);
+		Backend_RenderBackground(bg, color1, color2);
 		
 		DrawGeo();
 				

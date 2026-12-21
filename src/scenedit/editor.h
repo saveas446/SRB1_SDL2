@@ -11,8 +11,13 @@
 #include <QtWidgets>
 
 #include <algorithm>
-#include <stdio.h>
 #include <vector>
+
+typedef enum bgtype_e {
+	BG_SOLIDCOLOR,
+	BG_GRADIENT, // TODO
+	BG_TILE // TODO
+} bgtype_t;
 
 typedef enum coltype_e {
 	COL_SOLID = 0,

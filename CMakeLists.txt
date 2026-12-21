@@ -35,11 +35,13 @@ project(SceneEdit LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
 add_executable(SceneEdit
     src/scenedit/editor.cpp
+	src/scenedit/geoedit.ui
 )
 
 target_link_libraries(SceneEdit PRIVATE Qt6::Widgets)
