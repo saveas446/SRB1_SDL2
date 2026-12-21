@@ -38,74 +38,6 @@ void* gfx_soniclives;
 u16 plr_rings;
 u16 plr_lives;
 
-geometry_t kbz1_1_geo = {
-	14,
-	{
-	{0, 68, 0, 3, 8, COL_SOLID},
-	{2, 34, 14, 14, 1, COL_ONEWAY},
-	{0, 34, 16, 3, 2, COL_NONSOLID},
-	{2, 0, 18, 10, 1, COL_ONEWAY},
-	{0, 0, 20, 5, 2, COL_NONSOLID},
-	{2, 30, 28, 8, 1, COL_ONEWAY},
-	{1, 30, 30, 4, 3, COL_NONSOLID},
-	{0, 46, 16, 4, 20, COL_SOLID},
-	{2, 0, 34, 8, 1, COL_ONEWAY},
-	{0, 0, 36, 4, 1, COL_NONSOLID},
-	{0, 0, 40, 6, 2, COL_NONSOLID},
-	{2, 0, 38, 12, 1, COL_ONEWAY},
-	{0, 0, 50, 24, 3, COL_SOLID},
-	{2, 0, 48, 40, 1, COL_SOLID}
-	}
-};
-scene_t kbz1_1 = {
-// BACKGROUND
-	0,
-	{0, 255, 255},
-	{0, 0, 0},
-// GEOMETRY
-	&kbz1_1_geo,
-// OBJECTS
-	5, // number of objects in scene
-	{
-	{OBJ_EARLESS, 320, 348, 0, 0},
-	{OBJ_CRAWLA, 146, 288, 0, 0},
-	{OBJ_CRAWLA, 130, 128, 0, 0},
-	{OBJ_RING, 256, 368, 0, 0},
-	{OBJ_CRAWLA, 176, 368, 0, 0}
-	}
-};
-
-
-
-//Collision testing map
-geometry_t coltestgeo = {
-	6,
-	{
-	{GEO_KBZGROUND, 0, 50, 24, 3, COL_SOLID},
-	{GEO_KBZGRASS, 0, 48, 40, 1, COL_SOLID},
-	{GEO_KBZGROUND, 28, 40, 3, 2, COL_SOLID},
-	{GEO_KBZGROUND, 52, 26, 3, 3, COL_SOLID},
-	{GEO_KBZBREAKABLE, 66, 26, 3, 3, COL_NONSOLID},
-	{GEO_KBZGROUND, 0, 34, 3, 2, COL_ONEWAY},
-	},	
-};
-
-scene_t coltest = {
-// BACKGROUND
-	BG_SOLIDCOLOR,
-	{255, 255, 255},
-	{0, 0, 0},
-// GEOMETRY
-	&coltestgeo,
-// OBJECTS
-	1, // number of objects in scene
-	{
-	{OBJ_EARLESS, 64, 64, 0, 0}
-	}
-};
-
-scene_t* scene; // Currently loaded scene
-
 int main(int argc, char *argv[])
 {
 	SRB1_Main();
@@ -113,12 +45,79 @@ int main(int argc, char *argv[])
     return 0;
 }
 
-void LoadScene(scene_t* scene) {
-	LoadGeo(scene->geo);
-	LoadObjects(scene);
-	bg = scene->bg;
-	color1 = scene->color1;
-	color2 = scene->color2;
+#ifndef SATURNRINGLIB
+typedef struct {
+	u8 type;
+	u8 x;
+	u8 y;
+	u8 scalex;
+	u8 scaley;
+	u8 coltype;
+} filegeo_t;
+
+typedef struct {
+	u8 type;
+	s16 x;
+	s16 y;
+    u8 param1;
+    u8 param2;
+} fileobj_t;
+#endif
+
+void LoadScene(char* path) {
+#ifndef SATURNRINGLIB
+	FILE* file = fopen(path, "rb");
+
+	// Skip header
+	fseek(file, 0x04, SEEK_SET);
+
+	// Read in background info
+	u8 u8_buffer;
+	fread(&u8_buffer, sizeof(u8), 1, file);
+	bg = u8_buffer;
+
+	fread(&color1, sizeof(color_t), 1, file);
+	fread(&color2, sizeof(color_t), 1, file);
+
+	// Read in geos
+	u16 u16_buffer;
+	fread(&u16_buffer, sizeof(u16), 1, file);
+	numgeos = u16_buffer & 0xFF;
+
+	for (int i = 0; i < numgeos; i++) {
+		filegeo_t geobuf;
+		fread(&geobuf, sizeof(filegeo_t), 1, file);
+
+		geotextures[geobuf.type] = Backend_LoadTexture(geonames[geobuf.type]);
+		geotextureloaded[geobuf.type] = true;
+
+		geos[i].type = geobuf.type;
+		geos[i].x = geobuf.x;
+		geos[i].y = geobuf.y;
+		geos[i].scalex = geobuf.scalex;
+		geos[i].scaley = geobuf.scaley;
+		geos[i].coltype = geobuf.coltype;
+	}
+
+	// Read in objects
+	fread(&u16_buffer, sizeof(u16), 1, file);
+	u16 numobjs = u16_buffer;
+
+	for (int i = 0; i < numobjs; i++) {
+		fileobj_t objbuf;
+		fread(&objbuf.type, sizeof(u8), 1, file);
+		fread(&objbuf.x, sizeof(s16), 1, file);
+		fread(&objbuf.y, sizeof(s16), 1, file);
+		fread(&objbuf.param1, sizeof(u8), 1, file);
+		fread(&objbuf.param2, sizeof(u8), 1, file);
+
+		CreateObject(objbuf.x, objbuf.y, objbuf.type);
+	}
+
+	fclose(file);
+#else
+	#error "Scene loading from file is not implemented!!"
+#endif
 }
 
 // Load HUD textures
@@ -138,14 +137,13 @@ void LoadHUD() {
 }
 
 void SRB1_Main() {
-	scene = &kbz1_1;
 	plr_lives = 3;
 	plr_rings = 0;
 	
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	LoadScene(scene);
+	LoadScene("skyblock.scn");
 	LoadHUD();
 }
 

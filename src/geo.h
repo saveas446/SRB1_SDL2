@@ -35,11 +35,13 @@
 	} geometry_t;
 	
 	extern void* geotextures[NUM_GROUNDTYPES];
+	extern bool geotextureloaded[NUM_GROUNDTYPES];
+	extern char* geonames[NUM_GROUNDTYPES];
 	
 	extern u8 numgeos;
 	extern rect_t geos[MAX_GEOS];
 	
-	extern void LoadGeo(geometry_t* geo);
+	//extern void LoadGeo(geometry_t* geo);
 	extern void DrawGeo();
 	
 #endif

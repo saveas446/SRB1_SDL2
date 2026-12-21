@@ -46,6 +46,7 @@ public:
         setFlag(QGraphicsItem::ItemSendsGeometryChanges);
     }
 
+    // TODO: This is horrible. Hardcoding gets you nowhere
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override {
         if (event->button() == Qt::RightButton) {
             QDialog* dialog = new QDialog();
@@ -53,6 +54,15 @@ public:
             ui.setupUi(dialog);
             QStringList options = {"Non-solid", "Semi-solid", "Solid"};
             ui.coltype->addItems(options);
+            if (coltype == COL_SOLID) {
+                ui.coltype->setCurrentText("Solid");
+            }
+            if (coltype == COL_ONEWAY) {
+                ui.coltype->setCurrentText("Semi-solid");
+            }
+            if (coltype == COL_NONSOLID) {
+                ui.coltype->setCurrentText("Non-solid");
+            }
             if(dialog->exec() == QDialog::Accepted) {
                 QString selected = ui.coltype->currentText();
                 if (selected == "Non-solid") {
@@ -436,9 +446,11 @@ public:
         for (auto obj: loadedscene->objects) {
             u8_buffer = obj->objectid;
             fwrite(&u8_buffer, sizeof(u8), 1, file);
-            s16_buffer = qRound(obj->x());
+
+            // Center coordinates before saving
+            s16_buffer = qRound(obj->x()) + (obj->pixmap().width() / 2);
             fwrite(&s16_buffer, sizeof(s16), 1, file);
-            s16_buffer = qRound(obj->y());
+            s16_buffer = qRound(obj->y()) + (obj->pixmap().height() / 2);
             fwrite(&s16_buffer, sizeof(s16), 1, file);
             
             u8_buffer = 0;
@@ -511,7 +523,7 @@ public:
             fread(&objbuffer.param2, sizeof(u8), 1, file);
 
             SceneObject* obj = new SceneObject(objbuffer.type, loadedscene->objimage[objbuffer.type]);
-            obj->setPos(objbuffer.x, objbuffer.y);
+            obj->setPos(objbuffer.x - (obj->pixmap().width() / 2), objbuffer.y - (obj->pixmap().width() / 2));
             loadedscene->scene->addItem(obj);
             // Store the object
             loadedscene->objects.push_back(obj);
@@ -548,7 +560,7 @@ int main(int argc, char *argv[]) {
     MainWindow* window = new MainWindow();
     window->setCentralWidget(&scene);
     window->setWindowTitle("SceneEdit");
-    window->resize(640, 480);
+    window->resize(640, 512);
     scene.show();
     window->show();
 

@@ -4,7 +4,7 @@
 void* geotextures[NUM_GROUNDTYPES]; // Textures are marked as void pointers
 bool geotextureloaded[NUM_GROUNDTYPES];
 
-u8 numgeos;
+u8 numgeos = 0;
 rect_t geos[MAX_GEOS];
 
 char* geonames[NUM_GROUNDTYPES] = {
@@ -14,7 +14,7 @@ char* geonames[NUM_GROUNDTYPES] = {
 	"KBZ004"
 };
 
-void LoadGeo(geometry_t* geo) {
+/*void LoadGeo(geometry_t* geo) {
 	
 	numgeos = geo->numrects;
 	groundtype_t recttype;
@@ -28,7 +28,7 @@ void LoadGeo(geometry_t* geo) {
 		// Copy geo data to the list of geos
 		geos[i] = geo->rects[i];
 	}
-}
+}*/
 
 void DrawGeo() {
 	groundtype_t recttype;

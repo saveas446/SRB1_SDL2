@@ -101,11 +101,11 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	}
 };
 
-void LoadObjects(scene_t* scene) {
+/*void LoadObjects(scene_t* scene) {
 	for (int i = 0; i < scene->numobjects+1; i++) {
 		CreateObject(scene->objects[i].x, scene->objects[i].y, scene->objects[i].type);
 	}
-}
+}*/
 
 // Load object in from scene
 void CreateObject(s16 x, s16 y, s16 type) {
