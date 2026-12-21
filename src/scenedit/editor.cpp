@@ -145,12 +145,13 @@ public:
     u8 bg_green;
     u8 bg_blue;
    
-    const static int num_objecttypes = 4;
+    const static int num_objecttypes = 5;
     char* objnames[num_objecttypes] = {
         "BLANK",
-        "EAR_00R",
-        "CRW_00R",
-        "RING_01R"
+        "EAR_00",
+        "CRW_00",
+        "RING_01",
+        "KBZROCK"
     };
     QPixmap objimage[num_objecttypes];
 

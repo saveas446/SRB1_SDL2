@@ -98,7 +98,22 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 		{false,0,0,0}, // Anim 3
 		{false,0,0,0}  // Anim 4
 	}
+	},
+	// OBJ_KBZROCK
+	{
+	"KBZROCK", // Texture name
+	&BlankFunction, // Init function
+	&BlankFunction, // Loop function
+	false, // Has directions?
+	false, // Has animations?
+	{
+		{false,0,0,0}, // Anim 0
+		{false,0,0,0}, // Anim 1
+		{false,0,0,0}, // Anim 2
+		{false,0,0,0}, // Anim 3
+		{false,0,0,0}  // Anim 4
 	}
+	},
 };
 
 /*void LoadObjects(scene_t* scene) {

@@ -74,25 +74,24 @@ void* Backend_LoadObjTexture(char* texname, u8 anim, u8 frame) {
 	SDL_Texture* tex;
 	char realname[20] = ""; // "Real" path of texture to load
 	
-	
 	if (anim == ANIM_NULL)
 		sprintf(realname, "img/%s.bmp", texname);
 	
 	// This is not the best idea...
 	if (anim == ANIM_0)
-		sprintf(realname, "img/%s_0%dR.bmp", texname, frame);
+		sprintf(realname, "img/%s_0%d.bmp", texname, frame);
 	
 	if (anim == ANIM_1)
-		sprintf(realname, "img/%s_1%dR.bmp", texname, frame);
+		sprintf(realname, "img/%s_1%d.bmp", texname, frame);
 	
 	if (anim == ANIM_2)
-		sprintf(realname, "img/%s_2%dR.bmp", texname, frame);
+		sprintf(realname, "img/%s_2%d.bmp", texname, frame);
 	
 	if (anim == ANIM_3)
-		sprintf(realname, "img/%s_3%dR.bmp", texname, frame);
+		sprintf(realname, "img/%s_3%d.bmp", texname, frame);
 	
 	if (anim == ANIM_4)
-		sprintf(realname, "img/%s_4%dR.bmp", texname, frame);
+		sprintf(realname, "img/%s_4%d.bmp", texname, frame);
 	
 	LogMessage("Loading object texture %s!\n", realname);
 	

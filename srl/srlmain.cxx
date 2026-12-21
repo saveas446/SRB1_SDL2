@@ -65,19 +65,19 @@ void* Backend_LoadObjTexture(char* texname, u8 anim, u8 frame) {
 		
 	// This is not the best idea...
 	if (anim == ANIM_0)
-		snprintf(realname, 20, "%s_0%dR.TGA", texname, frame);
+		snprintf(realname, 20, "%s_0%d.TGA", texname, frame);
 	
 	if (anim == ANIM_1)
-		snprintf(realname, 20, "%s_1%dR.TGA", texname, frame);
+		snprintf(realname, 20, "%s_1%d.TGA", texname, frame);
 	
 	if (anim == ANIM_2)
-		snprintf(realname, 20, "%s_2%dR.TGA", texname, frame);
+		snprintf(realname, 20, "%s_2%d.TGA", texname, frame);
 	
 	if (anim == ANIM_3)
-		snprintf(realname, 20, "%s_3%dR.TGA", texname, frame);
+		snprintf(realname, 20, "%s_3%d.TGA", texname, frame);
 	
 	if (anim == ANIM_4)
-		snprintf(realname, 20, "%s_4%dR.TGA", texname, frame);
+		snprintf(realname, 20, "%s_4%d.TGA", texname, frame);
 
     // Load TGA from path
     tex = new SRL::Bitmap::TGA(realname);

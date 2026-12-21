@@ -143,7 +143,7 @@ void SRB1_Main() {
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	LoadScene("skyblock.scn");
+	LoadScene("test.scn");
 	LoadHUD();
 }
 

@@ -9,6 +9,7 @@ typedef enum objecttype_e {
 	OBJ_EARLESS,
 	OBJ_CRAWLA,
 	OBJ_RING,
+	OBJ_KBZROCK,
 	NUMOBJECTS
 } objecttype_t;
 
