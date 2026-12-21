@@ -126,13 +126,33 @@ public:
     std::vector<SceneObject*> objects;
     std::vector<SceneGeo*> geos;
 
+    QGraphicsScene *scene;
+
     int selectedobject = 1;
     int selectedgeo = 0;
 
     u8 bg_red;
     u8 bg_green;
     u8 bg_blue;
-    
+   
+    const static int num_objecttypes = 4;
+    char* objnames[num_objecttypes] = {
+        "BLANK",
+        "EAR_00R",
+        "CRW_00R",
+        "RING_01R"
+    };
+    QPixmap objimage[num_objecttypes];
+
+    const static int num_geotypes = 4;
+    char* geonames[num_geotypes] = {
+        "KBZ001",
+        "KBZ002",
+        "KBZ003",
+        "KBZ004"
+    };
+    QPixmap geoimage[num_geotypes];
+
     enum {
         MODE_OBJECT,
         MODE_GEO
@@ -302,36 +322,34 @@ protected:
     }
 
 private:
-    QGraphicsScene *scene;
     QBrush* background;
-
-    const static int num_objecttypes = 4;
-    char* objnames[num_objecttypes] = {
-        "BLANK",
-        "EAR_00R",
-        "CRW_00R",
-        "RING_01R"
-    };
-    QPixmap objimage[num_objecttypes];
-
-    const static int num_geotypes = 4;
-    char* geonames[num_geotypes] = {
-        "KBZ001",
-        "KBZ002",
-        "KBZ003",
-        "KBZ004"
-    };
-    QPixmap geoimage[num_geotypes];
-
     char namebuffer[30];
 };
 
 SceneEdit* loadedscene;
+
+typedef struct {
+	u8 type;
+	u8 x;
+	u8 y;
+	u8 scalex;
+	u8 scaley;
+	u8 coltype;
+} filegeo_t;
+
+typedef struct {
+	u8 type;
+	s16 x;
+	s16 y;
+    u8 param1;
+    u8 param2;
+} fileobj_t;
+
 class MainWindow : public QMainWindow {
 public:
     void createActions() {
         // Exit
-        exitAction = new QAction(tr("&Exit"), this);
+        exitAction = new QAction(tr("E&xit"), this);
         exitAction->setShortcuts(QKeySequence::Quit);
         exitAction->setStatusTip(tr("Quit the editor"));
         connect(exitAction, &QAction::triggered, this, &QWidget::close);
@@ -339,8 +357,20 @@ public:
         // Save
         saveAction = new QAction(tr("&Save"), this);
         saveAction->setShortcuts(QKeySequence::Save);
-        saveAction->setStatusTip(tr("Quit the editor"));
+        saveAction->setStatusTip(tr("Save current scene to file"));
         connect(saveAction, &QAction::triggered, this, &MainWindow::saveFile);
+
+        // New
+        newAction = new QAction(tr("&New"), this);
+        newAction->setShortcuts(QKeySequence::New);
+        newAction->setStatusTip(tr("Clear scene"));
+        connect(newAction, &QAction::triggered, this, &MainWindow::clearScene);
+
+        // Open
+        openAction = new QAction(tr("&Open"), this);
+        openAction->setShortcuts(QKeySequence::Open);
+        openAction->setStatusTip(tr("Open scene file"));
+        connect(openAction, &QAction::triggered, this, &MainWindow::openFile);
     }
 
     void saveFile() {
@@ -420,17 +450,92 @@ public:
         fclose(file);
     }
 
+    void clearScene() {
+        for (auto* geo: loadedscene->geos) {
+            delete geo;
+        }
+        loadedscene->geos.clear();
+        for (auto* obj: loadedscene->objects) {
+            delete obj;
+        }
+        loadedscene->objects.clear();
+    }
+
+    void openFile() {
+        QString selectedFilter;
+        QString fileName = QFileDialog::getOpenFileName(this,
+                                    tr("Open"),
+                                    "",
+                                    tr("All Files (*);;Scene Files (*.scn)"));
+
+        // Convert to char array so we can use the C file functions
+        QByteArray ba = fileName.toLatin1();
+        char *c_str2 = ba.data();
+
+        FILE* file = fopen(c_str2, "rb");
+
+        clearScene();
+
+        // TODO: read in magic number and verify?
+
+        fseek(file, 0x0B, SEEK_SET);
+
+        // get number of geos
+        u16 num_geos = 0;
+        fread(&num_geos, sizeof(u16), 1, file);
+
+        for (int i = 0; i < num_geos; i++) {
+            filegeo_t geobuffer;
+            fread(&geobuffer, sizeof(filegeo_t), 1, file);
+            // Place geo
+            SceneGeo* geo = new SceneGeo(geobuffer.type, static_cast<coltype_t>(geobuffer.coltype), loadedscene->geoimage[geobuffer.type]);
+            geo->setPos(geobuffer.x << 3, geobuffer.y << 3);
+            geo->setScale(geobuffer.scalex, geobuffer.scaley);
+            loadedscene->scene->addItem(geo);
+
+            // Store the geo
+            loadedscene->geos.push_back(geo);
+        }
+    
+        // get number of objects
+        u16 num_objs = 0;
+        fread(&num_objs, sizeof(u16), 1, file);
+
+        for (int i = 0; i < num_objs; i++) {
+            fileobj_t objbuffer;
+            // Alrighty!! Since it REFUSES to do this the correct way, THIS is what I'm doing
+            fread(&objbuffer.type, sizeof(u8), 1, file);
+            fread(&objbuffer.x, sizeof(s16), 1, file);
+            fread(&objbuffer.y, sizeof(s16), 1, file);
+            fread(&objbuffer.param1, sizeof(u8), 1, file);
+            fread(&objbuffer.param2, sizeof(u8), 1, file);
+
+            SceneObject* obj = new SceneObject(objbuffer.type, loadedscene->objimage[objbuffer.type]);
+            obj->setPos(objbuffer.x, objbuffer.y);
+            loadedscene->scene->addItem(obj);
+            // Store the object
+            loadedscene->objects.push_back(obj);
+        }
+
+        fclose(file);
+    }
+
+
     MainWindow() : QMainWindow() {
         createActions();
 
         fileMenu = menuBar()->addMenu(tr("&File"));
-        fileMenu->addAction(exitAction);
+        fileMenu->addAction(newAction);
+        fileMenu->addAction(openAction);
         fileMenu->addAction(saveAction);
+        fileMenu->addAction(exitAction);
     }
 private:
     QMenu* fileMenu;
     QAction* exitAction;
     QAction* saveAction;
+    QAction* newAction;
+    QAction* openAction;
 };
 
 int main(int argc, char *argv[]) {
