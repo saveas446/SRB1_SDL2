@@ -95,6 +95,7 @@ void EarlessCollision(object_t* object) {
 
 void EarlessObjectCollision(object_t* object) {
 	object_t* obj3;
+	object_t* next;
 
 	// Get player dimensions
 	point_t plrdm = Backend_GetTextureDimensions(objtextures[object->type][object->anim][object->frame]);
@@ -103,10 +104,13 @@ void EarlessObjectCollision(object_t* object) {
 
 	// Go to end of objects list
 	object_t* obj2 = objects;
-	while (obj2->next != NULL) {
+	
+	while (obj2 != NULL) {
+		next = obj2->next;
+
 		// Don't bother checking for collision if this is an object of a type we don't care about
 		if (obj2->type != OBJ_RING && obj2->type != OBJ_CRAWLA) {
-			obj2 = obj2->next;
+			obj2 = next;
 			continue;
 		}
 		// Get object dimensions
@@ -121,17 +125,17 @@ void EarlessObjectCollision(object_t* object) {
 				case OBJ_RING:
 					obj3 = obj2;
 					obj2 = obj2->prev;
-					DestroyObject(obj3); // Destroy the object
+					MarkForDeletion(obj3);
 					plr_rings++; // Increment rings counter
 					break;
 				case OBJ_CRAWLA:
 					if (object->anim == ANIM_1) {
 						obj3 = obj2;
 						obj2 = obj2->prev;
-						DestroyObject(obj3); // Destroy the object
+						MarkForDeletion(obj3);
 					} else {
 						if (plr_rings == 0 && !object->earless_hit) {
-							DestroyObject(object); // die
+							MarkForDeletion(object); // die
 							return;
 						} else if (!object->earless_hit) {
 							// get hit
@@ -143,7 +147,7 @@ void EarlessObjectCollision(object_t* object) {
 			}
 		}
 
-		obj2 = obj2->next;
+		obj2 = next;
 	}
 }
 

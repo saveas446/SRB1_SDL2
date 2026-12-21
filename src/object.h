@@ -65,6 +65,7 @@ typedef struct object_s {
 	u8 frame; // Current animation frame
 	u8 animtimer; // Amount of frames left before the frame changes
 	bool display; // Should this object be displayed or not
+	bool gonnadie;
 	// OBJECT SCRATCH SPACE
 	bool scratch_1;
 } object_t;

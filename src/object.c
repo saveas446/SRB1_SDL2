@@ -116,6 +116,7 @@ void CreateObject(s16 x, s16 y, s16 type) {
 	obj->type = type;
 		
 	obj->display = true;
+	obj->gonnadie = false; // Not marked for deletion
 
 	obj->initfunc = objectinfo[type].initfunc;
 	obj->loopfunc = objectinfo[type].loopfunc;
@@ -182,6 +183,10 @@ void CreateObject(s16 x, s16 y, s16 type) {
 		obj->prev = obj2;
 		obj->next = NULL;
 	}
+}
+
+void MarkForDeletion(object_t* obj) {
+	obj->gonnadie = true;
 }
 
 void DestroyObject(object_t* obj) {

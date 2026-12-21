@@ -70,8 +70,8 @@ scene_t kbz1_1 = {
 	{OBJ_EARLESS, 320, 348, 0, 0},
 	{OBJ_CRAWLA, 146, 288, 0, 0},
 	{OBJ_CRAWLA, 130, 128, 0, 0},
-	{OBJ_CRAWLA, 176, 368, 0, 0},
-	{OBJ_RING, 256, 368, 0, 0}
+	{OBJ_RING, 256, 368, 0, 0},
+	{OBJ_CRAWLA, 176, 368, 0, 0}
 	}
 };
 
@@ -185,7 +185,7 @@ void SRB1_Loop() {
 	while (!quitting) {		
 		// Run game logic
 		obj = objects;
-		while (obj->next != NULL) {
+		while (obj != NULL) {
 			next = obj->next;														
 			// If object has animations, update animation state
 			if (objectinfo[obj->type].hasanims) {
@@ -216,13 +216,23 @@ void SRB1_Loop() {
 			obj = next;
 		}
 
+		// Delete objects that need to be deleted
+		obj = objects;
+		while (obj != NULL) {
+			next = obj->next;
+			if (obj->gonnadie) {
+				DestroyObject(obj);
+			}
+			obj = next;
+		}
+
 		Backend_RenderBackground(bg, color1, color2);
 		
 		DrawGeo();
 				
 		// Draw objects
 		obj = objects;
-		while (obj->next != NULL) {			
+		while (obj != NULL) {	
 			next = obj->next;		
 			if (objtextureloaded[obj->type]) {
 				if (obj->display) {
