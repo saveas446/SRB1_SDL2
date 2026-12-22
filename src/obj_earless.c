@@ -89,58 +89,23 @@ void EarlessCollision(object_t* object) {
 	
 	// Check left boundary
 	if (playerx < 0) {
-		switch (bound_left) {
-			case BOUND_STOP:
-				playerx = 0;
-				break;
-			case BOUND_NEXTLEVEL:
-				// go to next level
-				break;
-			case BOUND_DONTCARE:
-				break;
-		}
+		if (bound_left == BOUND_STOP) 
+			playerx = 0;
 	}
-
 	// Check right boundary
 	if (playerx > (GAME_WIDTH << 3) - playdimensions.x) {
-		switch (bound_right) {
-			case BOUND_STOP:
-				playerx = (GAME_WIDTH << 3) - playdimensions.x;
-				break;
-			case BOUND_NEXTLEVEL:
-				// go to next level
-				break;
-			case BOUND_DONTCARE:
-				break;
-		}
+		if (bound_right == BOUND_STOP) 
+			playerx = (GAME_WIDTH << 3) - playdimensions.x;
 	}
-
 	// Check top boundary
 	if (playery < 0) {
-		switch (bound_top) {
-			case BOUND_STOP:
-				playery = 0;
-				break;
-			case BOUND_NEXTLEVEL:
-				// go to next level
-				break;
-			case BOUND_DONTCARE:
-				break;
-		}
+		if (bound_top == BOUND_STOP)
+			playery = 0;
 	}
-
 	// Check bottom boundary
 	if (playery > (GAME_HEIGHT << 3) - playdimensions.y) {
-		switch (bound_bottom) {
-			case BOUND_STOP:
-				playery = (GAME_HEIGHT << 3) - playdimensions.y;
-				break;
-			case BOUND_NEXTLEVEL:
-				// go to next level
-				break;
-			case BOUND_DONTCARE:
-				break;
-		}
+		if (bound_bottom == BOUND_STOP)
+			playery = (GAME_HEIGHT << 3) - playdimensions.y;
 	}
 
 	// Save back to player position values

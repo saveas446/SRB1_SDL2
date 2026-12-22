@@ -71,7 +71,12 @@ typedef struct {
 
 void LoadScene(char* path) {
 #ifndef SATURNRINGLIB
-	FILE* file = fopen(path, "rb");
+	LogMessage("Loading scene %s!\n", path);
+
+	char path2[20]; 
+	sprintf(path2, "levels/%s.scn", path);
+	
+	FILE* file = fopen(path2, "rb");
 
 	// Skip header
 	fseek(file, 0x04, SEEK_SET);
@@ -153,7 +158,7 @@ void SRB1_Main() {
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	LoadScene("kbz1_1.scn");
+	LoadScene("kbz1_1");
 	LoadHUD();
 }
 
