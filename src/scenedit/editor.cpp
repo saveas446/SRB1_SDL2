@@ -145,6 +145,8 @@ public:
     u8 bg_green;
     u8 bg_blue;
    
+    u8 bounds[4] = {};
+
     const static int num_objecttypes = 5;
     char* objnames[num_objecttypes] = {
         "BLANK",
@@ -416,6 +418,12 @@ public:
         fwrite(&u8_buffer, sizeof(u8), 1, file);  
         fwrite(&u8_buffer, sizeof(u8), 1, file);  
 
+        // Write boundary data
+        fwrite(&loadedscene->bounds[0], sizeof(u8), 1, file);
+        fwrite(&loadedscene->bounds[1], sizeof(u8), 1, file);
+        fwrite(&loadedscene->bounds[2], sizeof(u8), 1, file);
+        fwrite(&loadedscene->bounds[3], sizeof(u8), 1, file);        
+
         // Get number of geos in current scene
         u16 u16_buffer = loadedscene->geos.size();
         fwrite(&u16_buffer, sizeof(u16), 1, file);
@@ -492,6 +500,11 @@ public:
         // TODO: read in magic number and verify?
 
         fseek(file, 0x0B, SEEK_SET);
+
+        fread(&loadedscene->bounds[0], sizeof(u8), 1, file);
+        fread(&loadedscene->bounds[1], sizeof(u8), 1, file);
+        fread(&loadedscene->bounds[2], sizeof(u8), 1, file);
+        fread(&loadedscene->bounds[3], sizeof(u8), 1, file);
 
         // get number of geos
         u16 num_geos = 0;

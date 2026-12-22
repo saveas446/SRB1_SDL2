@@ -49,6 +49,11 @@ typedef enum bgtype_e {
 	BG_TILE // TODO
 } bgtype_t;
 	
+typedef enum boundary_e {
+	BOUND_STOP = 0,
+	BOUND_NEXTLEVEL,
+	BOUND_DONTCARE
+} boundary_t;
 typedef struct scene_s {
 	bgtype_t bg;
 	color_t color1; // BG color for solid color, 
@@ -58,11 +63,14 @@ typedef struct scene_s {
 	mapobject_t objects[];
 } scene_t;
 
+extern u8 bound_left;
+extern u8 bound_right;
+extern u8 bound_top;
+extern u8 bound_bottom;
 
 extern scene_t* scene;
 extern input_t input;
 extern bool quitting;
-extern bool editmode;
 extern u16 framecounter;
 
 extern u16 plr_rings;

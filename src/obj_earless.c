@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <stdio.h>
 
 #include "backend.h"	
 #include "main.h"
@@ -86,6 +87,62 @@ void EarlessCollision(object_t* object) {
 				
 	}
 	
+	// Check left boundary
+	if (playerx < 0) {
+		switch (bound_left) {
+			case BOUND_STOP:
+				playerx = 0;
+				break;
+			case BOUND_NEXTLEVEL:
+				// go to next level
+				break;
+			case BOUND_DONTCARE:
+				break;
+		}
+	}
+
+	// Check right boundary
+	if (playerx > (GAME_WIDTH << 3) - playdimensions.x) {
+		switch (bound_right) {
+			case BOUND_STOP:
+				playerx = (GAME_WIDTH << 3) - playdimensions.x;
+				break;
+			case BOUND_NEXTLEVEL:
+				// go to next level
+				break;
+			case BOUND_DONTCARE:
+				break;
+		}
+	}
+
+	// Check top boundary
+	if (playery < 0) {
+		switch (bound_top) {
+			case BOUND_STOP:
+				playery = 0;
+				break;
+			case BOUND_NEXTLEVEL:
+				// go to next level
+				break;
+			case BOUND_DONTCARE:
+				break;
+		}
+	}
+
+	// Check bottom boundary
+	if (playery > (GAME_HEIGHT << 3) - playdimensions.y) {
+		switch (bound_bottom) {
+			case BOUND_STOP:
+				playery = (GAME_HEIGHT << 3) - playdimensions.y;
+				break;
+			case BOUND_NEXTLEVEL:
+				// go to next level
+				break;
+			case BOUND_DONTCARE:
+				break;
+		}
+	}
+
 	// Save back to player position values
 	object->x = playerx + (playdimensions.x >> 1);
 	object->y = playery + (playdimensions.y >> 1);
@@ -169,6 +226,10 @@ void EarlessLoop(void* obj) {
 	} else if (object->flags & OBF_ONGROUND && object->anim != ANIM_0) {
 		object->anim = ANIM_0;	// Use standing animation
 	}
+
+	// Position display
+	//if (!(framecounter % 16))
+	//	printf("Pos: %d %d\n", object->x, object->y);
 
 	if (object->earless_hit) {
 		if (framecounter & 4)

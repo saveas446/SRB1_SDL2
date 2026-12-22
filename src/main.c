@@ -30,6 +30,11 @@ bgtype_t bg;
 color_t color1;
 color_t color2;
 
+u8 bound_left;
+u8 bound_right;
+u8 bound_top;
+u8 bound_bottom;
+
 // HUD graphics
 void* gfx_rings;
 void* gfx_numbers[10]; // 0-9 graphics
@@ -78,6 +83,11 @@ void LoadScene(char* path) {
 
 	fread(&color1, sizeof(color_t), 1, file);
 	fread(&color2, sizeof(color_t), 1, file);
+
+	fread(&bound_left, sizeof(u8), 1, file);
+	fread(&bound_right, sizeof(u8), 1, file);
+	fread(&bound_top, sizeof(u8), 1, file);
+	fread(&bound_bottom, sizeof(u8), 1, file);
 
 	// Read in geos
 	u16 u16_buffer;
@@ -143,7 +153,7 @@ void SRB1_Main() {
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	LoadScene("test.scn");
+	LoadScene("kbz1_1.scn");
 	LoadHUD();
 }
 
