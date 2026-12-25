@@ -147,13 +147,14 @@ public:
    
     u8 bounds[4] = {};
 
-    const static int num_objecttypes = 5;
+    const static int num_objecttypes = 6;
     char* objnames[num_objecttypes] = {
         "BLANK",
         "EAR_00",
         "CRW_00",
         "RING_01",
-        "KBZROCK"
+        "KBZROCK",
+        "END"
     };
     QPixmap objimage[num_objecttypes];
 

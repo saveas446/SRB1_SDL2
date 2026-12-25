@@ -131,7 +131,7 @@ void EarlessObjectCollision(object_t* object) {
 		next = obj2->next;
 
 		// Don't bother checking for collision if this is an object of a type we don't care about
-		if (obj2->type != OBJ_RING && obj2->type != OBJ_CRAWLA) {
+		if (obj2->type != OBJ_RING && obj2->type != OBJ_CRAWLA && obj2->type != OBJ_END) {
 			obj2 = next;
 			continue;
 		}
@@ -165,6 +165,9 @@ void EarlessObjectCollision(object_t* object) {
 							object->earless_hit = true;
 						}
 					}
+					break;
+				case OBJ_END:
+					nextlvl = true;
 					break;
 			}
 		}

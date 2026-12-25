@@ -88,8 +88,6 @@ void* Backend_LoadObjTexture(char* texname, u8 anim, u8 frame) {
 	if (anim == ANIM_4)
 		sprintf(realname, "img/%s_4%d.bmp", texname, frame);
 	
-	LogMessage("Loading object texture %s!\n", realname);
-	
 	srf = SDL_LoadBMP(realname);
 	tex = SDL_CreateTextureFromSurface(renderer, srf);
 	SDL_FreeSurface(srf); // We don't need the surface anymore, it's been converted to a texture

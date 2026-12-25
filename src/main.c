@@ -35,6 +35,21 @@ u8 bound_right;
 u8 bound_top;
 u8 bound_bottom;
 
+// Set to true if we should go to the next scene
+bool nextlvl;
+
+u8 scenenum;
+char* scenenames[] = {
+	"kbz1_1",
+	"kbz1_2",
+	"kbz1_3",
+	"kbz1boss",
+	"kbz2_1",
+	"kbz2_2",
+	"kbz2_3",
+	"kbz2boss"
+};
+
 // HUD graphics
 void* gfx_rings;
 void* gfx_numbers[10]; // 0-9 graphics
@@ -71,12 +86,19 @@ typedef struct {
 
 void LoadScene(char* path) {
 #ifndef SATURNRINGLIB
-	LogMessage("Loading scene %s!\n", path);
-
 	char path2[20]; 
 	sprintf(path2, "levels/%s.scn", path);
 	
 	FILE* file = fopen(path2, "rb");
+
+	// Whoops! No file
+	if (!file) {
+		LogMessage("Could not find scene %s!\n", path);
+		quitting = true;
+		return;
+	}
+
+	LogMessage("Loading scene %s\n", path);
 
 	// Skip header
 	fseek(file, 0x04, SEEK_SET);
@@ -158,7 +180,10 @@ void SRB1_Main() {
 	Backend_InitGraphics(GAME_WIDTH, GAME_HEIGHT);
 	Backend_SetTitle("SONIC THE HEDGEHOG ROBO-BLAST!");
 	
-	LoadScene("kbz1_1");
+	// Load first scene
+	scenenum = 0;
+	LoadScene(scenenames[scenenum]);
+
 	LoadHUD();
 }
 
@@ -195,7 +220,16 @@ void SRB1_Loop() {
 	
 	framecounter = 0;
 	
-	while (!quitting) {		
+	while (!quitting) {	
+		// Go to next level, the flag is set
+		if (nextlvl) {
+			nextlvl = false;
+			FreeObjects();
+			numgeos = 0;
+			scenenum++;
+			LoadScene(scenenames[scenenum]);
+		}
+		
 		// Run game logic
 		obj = objects;
 		while (obj != NULL) {

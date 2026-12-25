@@ -44,6 +44,10 @@ add_executable(SceneEdit
 	src/scenedit/geoedit.ui
 )
 
+target_compile_options(SceneEdit PRIVATE
+	-Wwrite-strings
+)
+
 target_link_libraries(SceneEdit PRIVATE Qt6::Widgets)
 
 message(STATUS "Project: ${PROJECT_NAME}")

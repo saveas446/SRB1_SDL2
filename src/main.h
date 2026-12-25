@@ -73,6 +73,8 @@ extern input_t input;
 extern bool quitting;
 extern u16 framecounter;
 
+extern bool nextlvl;
+
 extern u16 plr_rings;
 extern u16 plr_lives;
 

@@ -114,6 +114,21 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 		{false,0,0,0}  // Anim 4
 	}
 	},
+	// OBJ_END
+	{
+	"END", // Texture name
+	&BlankFunction, // Init function
+	&BlankFunction, // Loop function
+	false, // Has directions?
+	false, // Has animations?
+	{
+		{false,0,0,0}, // Anim 0
+		{false,0,0,0}, // Anim 1
+		{false,0,0,0}, // Anim 2
+		{false,0,0,0}, // Anim 3
+		{false,0,0,0}  // Anim 4
+	}
+	},
 };
 
 // Create new object
@@ -216,6 +231,19 @@ void DestroyObject(object_t* obj) {
         obj->next->prev = obj->prev;
 
 	Backend_Free(obj);
+}
+
+// Free every single object in the scene
+void FreeObjects() {
+	object_t* obj;
+	object_t* next;
+	
+	obj = objects;
+	while (obj != NULL) {
+		next = obj->next;
+		DestroyObject(obj);
+		obj = next;
+	}
 }
 
 void BlankFunction(void* object) {
