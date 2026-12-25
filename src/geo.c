@@ -14,22 +14,6 @@ char* geonames[NUM_GROUNDTYPES] = {
 	"KBZ004"
 };
 
-/*void LoadGeo(geometry_t* geo) {
-	
-	numgeos = geo->numrects;
-	groundtype_t recttype;
-	for (int i = 0; i < geo->numrects; i++) {
-		recttype = geo->rects[i].type;
-		if (!geotextureloaded[recttype]) {
-			geotextures[recttype] = Backend_LoadTexture(geonames[recttype]);
-			geotextureloaded[recttype] = true;
-		}
-		
-		// Copy geo data to the list of geos
-		geos[i] = geo->rects[i];
-	}
-}*/
-
 void DrawGeo() {
 	groundtype_t recttype;
 	u16 x;

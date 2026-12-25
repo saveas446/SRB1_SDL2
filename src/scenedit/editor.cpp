@@ -457,9 +457,9 @@ public:
             fwrite(&u8_buffer, sizeof(u8), 1, file);
 
             // Center coordinates before saving
-            s16_buffer = qRound(obj->x()) + (obj->pixmap().width() / 2);
+            s16_buffer = qRound(obj->x());
             fwrite(&s16_buffer, sizeof(s16), 1, file);
-            s16_buffer = qRound(obj->y()) + (obj->pixmap().height() / 2);
+            s16_buffer = qRound(obj->y());
             fwrite(&s16_buffer, sizeof(s16), 1, file);
             
             u8_buffer = 0;
@@ -537,7 +537,7 @@ public:
             fread(&objbuffer.param2, sizeof(u8), 1, file);
 
             SceneObject* obj = new SceneObject(objbuffer.type, loadedscene->objimage[objbuffer.type]);
-            obj->setPos(objbuffer.x - (obj->pixmap().width() / 2), objbuffer.y - (obj->pixmap().width() / 2));
+            obj->setPos(objbuffer.x, objbuffer.y);
             loadedscene->scene->addItem(obj);
             // Store the object
             loadedscene->objects.push_back(obj);

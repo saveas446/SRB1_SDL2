@@ -126,7 +126,7 @@ void LoadScene(char* path) {
 		fread(&objbuf.param1, sizeof(u8), 1, file);
 		fread(&objbuf.param2, sizeof(u8), 1, file);
 
-		CreateObject(objbuf.x, objbuf.y, objbuf.type);
+		CreateObject(objbuf.x, objbuf.y, objbuf.type, true);
 	}
 
 	fclose(file);

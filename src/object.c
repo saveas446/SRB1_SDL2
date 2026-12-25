@@ -116,15 +116,10 @@ objectinfo_t objectinfo[NUMOBJECTS] = {
 	},
 };
 
-/*void LoadObjects(scene_t* scene) {
-	for (int i = 0; i < scene->numobjects+1; i++) {
-		CreateObject(scene->objects[i].x, scene->objects[i].y, scene->objects[i].type);
-	}
-}*/
-
-// Load object in from scene
-void CreateObject(s16 x, s16 y, s16 type) {
+// Create new object
+void CreateObject(s16 x, s16 y, s16 type, bool adjustpos) {
 	object_t* obj;
+	point_t dimensions;
 
 	obj = Backend_Malloc(sizeof(object_t));
 
@@ -181,6 +176,12 @@ void CreateObject(s16 x, s16 y, s16 type) {
 		
 	obj->x = x << 3;
 	obj->y = y << 3;
+	
+	if (adjustpos) {
+		dimensions = Backend_GetTextureDimensions(objtextures[obj->type][obj->anim][obj->frame]);
+		obj->x += (dimensions.x / 2) << 3;
+		obj->y += (dimensions.y / 2) << 3;
+	}
 		
 	if (objects == NULL) {
 		obj->prev = NULL;

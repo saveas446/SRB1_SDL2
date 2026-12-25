@@ -30,11 +30,6 @@ void Backend_InitGraphics(u16 width, u16 height) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't create renderer: %s", SDL_GetError());
         return;
     }	
-	
-    /*if (SDL_CreateWindowAndRenderer(width, height, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Couldn't create window and renderer: %s", SDL_GetError());
-        return;
-    }*/	
 }
 
 void Backend_SetTitle(char* title) {
@@ -107,8 +102,6 @@ void* Backend_LoadTexture(char* texname) {
 	char realname[20] = ""; // "Real" path of texture to load
 	
 	sprintf(realname, "img/%s.bmp", texname);
-	
-	LogMessage("Loading texture %s!\n", realname);
 	
 	srf = SDL_LoadBMP(realname);
 	tex = SDL_CreateTextureFromSurface(renderer, srf);
